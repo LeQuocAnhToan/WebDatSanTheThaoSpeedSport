@@ -1,0 +1,50 @@
+﻿<div id="bannerCarousel" class="carousel slide mt-2 " data-bs-ride="carousel" data-bs-interval="5000">
+    <div class="carousel-inner rounded-4 shadow">
+        <div class="carousel-item active">
+            <img src="~/Images/banner1.jpg" class="d-block w-100 banner-img" alt="Banner 1">
+        </div>
+        <div class="carousel-item">
+            <img src="~/Images/banner2.jpg" class="d-block w-100 banner-img" alt="Banner 2">
+        </div>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#bannerCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#bannerCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+    </button>
+</div>
+
+
+<style>
+    /* ✅ Khung chứa carousel full chiều ngang, không viền */
+    #bannerCarousel {
+        width: 100vw;               /* full chiều ngang trình duyệt */
+        position: relative;
+        left: 50%;
+        right: 50%;
+        margin-left: -50vw;
+        margin-right: -50vw;
+        overflow: hidden;
+    }
+
+    .carousel-inner {
+        background-color: #fff;     /* nền trắng */
+        text-align: center;
+    }
+
+    /* Ảnh hiển thị toàn bộ, không cắt, thu nhỏ hợp lý */
+    .banner-img {
+        width: 100px;
+        height: 500px;          /* 👈 giới hạn chiều cao */
+             
+        background-color: #fff;     /* 👈 nền trắng để không có viền đen */
+        display: block;
+        margin: 0 auto;
+        
+    }
+
+    /* Responsive cho màn hình nhỏ */
+    
+</style>
+

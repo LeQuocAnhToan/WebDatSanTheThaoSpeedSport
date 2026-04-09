@@ -1,0 +1,125 @@
+﻿@model IEnumerable<WebDatSanTheThao.Models.SanPham>
+@{
+    ViewBag.Title = "Quản lý Sản phẩm & Dịch vụ";
+    Layout = "~/Areas/WebDatSan_ChuSan/Views/Shared/_LayoutChuSan.cshtml";
+}
+
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold text-dark"><i class="fa-solid fa-shirt me-2"></i>Kho Sản phẩm & Dịch vụ</h3>
+        <a href="@Url.Action("CapNhatSanPham", "QuanLySanPham")" class="btn btn-success fw-bold">
+            <i class="fa-solid fa-plus me-2"></i>Thêm Sản phẩm mới
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fa-solid fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm rounded-4 p-0 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Sản phẩm</th>
+                        <th>Loại</th>
+                        <th>Giá bán</th>
+                        <th>Tồn kho</th>
+                        <th>Mô tả</th>
+                        <th class="text-center">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <img src="/Upload/Images/@item.hinhAnh"
+                                             class="rounded-3 object-fit-cover border"
+                                             style="width: 60px; height: 60px;"
+                                             onerror="this.src='/Images/default-placeholder.png'" />
+                                        <div class="ms-3">
+                                            <div class="fw-bold text-dark">@item.tenSP</div>
+                                            <div class="small text-muted">ID: #@item.maSP</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info text-dark">@item.LoaiSanPham.tenLoai</span>
+                                </td>
+                                <td class="fw-bold text-danger">
+                                    @String.Format("{0:0,0}₫", item.giaBan)
+                                </td>
+                                <td>
+                                    @if (item.tonKho > 0)
+                                    {
+                                        <span class="badge bg-success">Còn @item.tonKho</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Hết hàng</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="text-muted small text-truncate" style="max-width: 200px;" title="@item.moTa">
+                                        @item.moTa
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <a href="@Url.Action("CapNhatSanPham", "QuanLySanPham", new { id = item.maSP })" class="btn btn-primary btn-sm me-2" title="Sửa">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </a>
+                                    <button class="btn btn-outline-danger btn-sm" onclick="xoaSanPham(@item.maSP)" title="Xóa">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="fa-solid fa-box-open fs-1 mb-3 d-block"></i>
+                                Chưa có sản phẩm nào. Hãy thêm mới ngay!
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        function xoaSanPham(id) {
+            if (confirm('Bạn có chắc chắn muốn xóa sản phẩm này không? Hành động này không thể hoàn tác.')) {
+                $.ajax({
+                    url: '/WebDatSan_ChuSan/QuanLySanPham/XoaSanPham',
+                    type: 'POST',
+                    data: { id: id },
+                    success: function (res) {
+                        if (res.success) {
+                            alert(res.message ? res.message : "Xóa thành công!");
+                            location.reload();
+                        } else {
+                            alert("Lỗi: " + res.message);
+                        }
+                    },
+                    error: function () {
+                        alert("Lỗi kết nối server.");
+                    }
+                });
+            }
+        }
+    </script>
+}

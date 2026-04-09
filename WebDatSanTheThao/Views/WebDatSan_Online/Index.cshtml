@@ -1,0 +1,246 @@
+﻿@using WebDatSanTheThao.Models;
+@using PagedList.Mvc;
+@model PagedList.PagedList<WebDatSanTheThao.Models.SanTheThaoViewModel>
+
+@{
+    ViewBag.Title = "Trang chủ";
+    Layout = "~/Views/Shared/_LayoutWebDatSan.cshtml";
+}
+
+<!-- THANH TÌM KIẾM / LỌC -->
+@using (Html.BeginForm("Index", "WebDatSan_Online", FormMethod.Get))
+{
+
+
+    <!-- DANH MỤC SÂN -->
+<div class="d-flex flex-wrap justify-content-center gap-3 mb-4">
+    @foreach (var loai in ViewBag.DanhMucSan as List<string>)
+    {
+        var isActive = (ViewBag.loaiSan == loai || (ViewBag.loaiSan == null && loai == "Tất cả"));
+        <a href="@Url.Action("Index", new { loaiSan = loai, search = ViewBag.Search, khuVuc = ViewBag.KhuVuc, danhGia = ViewBag.DanhGia, mucGia = ViewBag.MucGia })"
+           class="btn @(isActive ? "btn-danger" : "btn-outline-danger") fw-bold px-3 py-2 rounded-pill">
+            @loai
+        </a>
+    }
+</div>
+
+
+    <div class="d-flex flex-wrap align-items-center bg-white shadow-sm p-3 rounded-4 mb-4 gap-3 justify-content-center">
+
+
+
+        <input type="text" name="search" class="form-control" placeholder="Tìm sân..."
+               style="max-width: 250px;" value="@ViewBag.Search" />
+
+        <!-- 🔹 Khu vực -->
+        <div class="text-center">
+            <label class="fw-bold text-secondary d-block mb-1">Khu vực</label>
+            <select name="khuVuc" class="form-select text-center" style="max-width: 150px;">
+                <option>Tất cả</option>
+                <option>Phú Hòa</option>
+                <option>Phú Lợi</option>
+                <option>Phú Mỹ</option>
+                <option>Định Hòa</option>
+                <option>Chánh Nghĩa</option>
+                <option>Thuận An</option>
+                <option>Dĩ An</option>
+                <option>Phú Thọ</option>
+            </select>
+        </div>
+
+        <!-- Đánh giá -->
+        <div class="text-center">
+            <label class="fw-bold text-secondary d-block mb-1">Đánh giá</label>
+            <select name="danhGia" class="form-select text-center" style="max-width: 150px;">
+                <option>Tất cả</option>
+                <option value="4">Từ 4⭐ trở lên</option>
+                <option value="3">Từ 3⭐ trở lên</option>
+                <option value="2">Từ 2⭐ trở lên</option>
+            </select>
+        </div>
+
+        <!-- Mức giá -->
+        <div class="text-center">
+            <label class="fw-bold text-secondary d-block mb-1">Mức giá</label>
+            <select name="mucGia" class="form-select text-center" style="max-width: 150px;">
+                <option>Tất cả</option>
+                <option>Dưới 200k</option>
+                <option>200k - 500k</option>
+                <option>Trên 500k</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-danger fw-bold px-4">
+            <i class="fa-solid fa-magnifying-glass me-1"></i>Tìm sân
+        </button>
+
+        <a href="@Url.Action("Index", "WebDatSan_Online")" class="btn btn-outline-secondary fw-bold">
+            <i class="fa-solid fa-rotate-right"></i>
+        </a>
+    </div>
+}
+
+
+<!-- DANH SÁCH SÂN -->
+<h2 class="fw-bold text-center mt-3">Danh sách sân</h2>
+<hr class="w-25 mx-auto mb-4" />
+
+<div class="row row-cols-1 row-cols-md-4 g-4">
+    @foreach (var item in Model)
+    {
+        <div class="col" style="max-width: 1000px;">
+            <div class="card shadow-sm border-0 h-100 rounded-4">
+               <img src="/Upload/Images/@item.hinhAnh"
+                    class="card-img-top rounded-top-4"
+                    style="height:250px; object-fit:cover;"
+                    alt="@item.tenSan"
+                    onerror="this.src='/Images/default-placeholder.png'" />
+                <div class="card-body">
+                    <h5 class="card-title fw-bold">@item.tenSan</h5>
+                    <p class="card-text text-muted mb-1">
+                        <i class="fa-solid fa-location-dot me-1"></i>@item.khuVuc
+                    </p>
+                    <p class="card-text mb-1"><strong>Số sân:</strong> @item.soLuongSan</p>
+                    <p class="card-text mb-1">
+                        <strong>Đánh giá:</strong>
+                        @for (int i = 0; i < (int)Math.Round(item.diemTB); i++)
+                        {
+                            <i class="fa-solid fa-star text-warning"></i>
+                        }
+                        @for (int i = 0; i < (5 - (int)Math.Round(item.diemTB)); i++)
+                        {
+                            <i class="fa-regular fa-star text-secondary"></i>
+                        }
+                    </p>
+                    <p class="card-text text-muted">@item.moTa</p>
+                </div>
+                <div class="card-footer bg-white border-0 text-center pb-3">
+                    <a href="@Url.Action("ChiTietSan", "WebDatSan_Online", new { id = item.maSan })"
+                       class="btn btn-danger px-4 fw-bold">
+                        Đặt ngay bây giờ
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!--  PHÂN TRANG -->
+<div class="d-flex justify-content-center mt-5">
+    @Html.PagedListPager(Model,
+        page => Url.Action("Index", new
+        {
+            page,
+            search = ViewBag.Search,
+            khuVuc = ViewBag.KhuVuc,
+            danhGia = ViewBag.DanhGia,
+            mucGia = ViewBag.MucGia
+        }),
+        new PagedListRenderOptions
+        {
+            DisplayLinkToFirstPage = PagedListDisplayMode.Never,  // ❌ Ẩn <<
+            DisplayLinkToPreviousPage = PagedListDisplayMode.Always,
+            DisplayLinkToLastPage = PagedListDisplayMode.Never,   // ❌ Ẩn >>
+            DisplayLinkToNextPage = PagedListDisplayMode.Always,  // ✅ Chỉ hiện >
+            MaximumPageNumbersToDisplay = 5,
+            DisplayEllipsesWhenNotShowingAllPageNumbers = false,
+            UlElementClasses = new[] { "pagination", "pagination-lg" },
+            LiElementClasses = new[] { "page-item" },
+            LinkToNextPageFormat = "<i class='fa-solid fa-angle-right'></i>",
+            LinkToPreviousPageFormat = "<i class='fa-solid fa-angle-left'></i>"
+        })
+</div>
+
+
+
+@section TinTucHot {
+    <div class="container mt-5">
+        @Html.Action("TinTucHotPartial", "WebDatSan_Online")
+    </div>
+}
+
+<style>
+    .pagination {
+        justify-content: center;
+        margin-top: 20px;
+    }
+
+        .pagination li {
+            margin: 0 4px;
+        }
+
+        .pagination .page-link,
+        .pagination a,
+        .pagination span {
+            color: #1e2a47;
+            border-radius: 10px;
+            border: 1px solid #dee2e6;
+            padding: 8px 14px;
+            font-weight: 600;
+            background-color: #fff;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        /* Bắt mọi kiểu active có thể xảy ra */
+        .pagination .active a,
+        .pagination .active span,
+        .pagination li.active a,
+        .pagination li.active span {
+            background-color: #dc3545 !important; /* đỏ Bootstrap */
+            color: #fff !important;
+            border-color: #dc3545 !important;
+        }
+
+        .pagination a:hover,
+        .pagination .page-link:hover {
+            background-color: #f0f0f0;
+            color: #000;
+        }
+
+        .pagination .disabled a,
+        .pagination .disabled span {
+            color: #ccc;
+            pointer-events: none;
+            background-color: #f9f9f9;
+        }
+
+    /* Responsive gọn gàng trên mobile */
+    @@media (max-width: 576px) {
+        .pagination .page-link,
+        .pagination a,
+        .pagination span {
+            padding: 6px 10px;
+            font-size: 14px;
+        }
+    }
+
+
+
+
+    /*  Tăng độ rộng hiển thị và giãn cách */
+    .container {
+        max-width: 1800px; /* rộng hơn mặc định */
+    }
+
+    .card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+        }
+
+
+
+
+    .btn-outline-danger {
+        transition: all 0.2s ease;
+    }
+
+        .btn-outline-danger:hover {
+            background-color: #dc3545;
+            color: #fff;
+        }
+</style>

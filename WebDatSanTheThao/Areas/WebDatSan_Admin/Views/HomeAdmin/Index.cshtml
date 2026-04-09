@@ -1,0 +1,72 @@
+﻿@{
+    ViewBag.Title = "Tổng quan hệ thống";
+    Layout = "~/Areas/WebDatSan_Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="row g-4">
+    <!-- Thống kê Sân -->
+    <div class="col-md-3">
+        <div class="card bg-primary text-white shadow-sm rounded-4 h-100">
+            <div class="card-body d-flex align-items-center">
+                <div class="fs-1 me-3"><i class="fa-solid fa-futbol"></i></div>
+                <div>
+                    <h3 class="fw-bold mb-0">@ViewBag.TongSoSan</h3>
+                    <small>Tổng số sân</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thống kê Chủ sân -->
+    <div class="col-md-3">
+        <div class="card bg-success text-white shadow-sm rounded-4 h-100">
+            <div class="card-body d-flex align-items-center">
+                <div class="fs-1 me-3"><i class="fa-solid fa-user-tie"></i></div>
+                <div>
+                    <h3 class="fw-bold mb-0">@ViewBag.TongChuSan</h3>
+                    <small>Đối tác Chủ sân</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thống kê Khách hàng -->
+    <div class="col-md-3">
+        <div class="card bg-info text-white shadow-sm rounded-4 h-100">
+            <div class="card-body d-flex align-items-center">
+                <div class="fs-1 me-3"><i class="fa-solid fa-users"></i></div>
+                <div>
+                    <h3 class="fw-bold mb-0">@ViewBag.TongKhachHang</h3>
+                    <small>Khách hàng đăng ký</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thống kê Đặt sân hôm nay -->
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark shadow-sm rounded-4 h-100">
+            <div class="card-body d-flex align-items-center">
+                <div class="fs-1 me-3"><i class="fa-regular fa-calendar-check"></i></div>
+                <div>
+                    <h3 class="fw-bold mb-0">@ViewBag.DonDatSanMoi</h3>
+                    <small>Lượt đặt hôm nay</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card shadow-sm rounded-4 border-0">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold m-0 text-secondary">Chào mừng đến với hệ thống quản trị</h5>
+            </div>
+            <div class="card-body text-center py-5">
+                <img src="~/Images/logo.jpg" style="max-width: 300px; opacity: 0.8;" />
+                <p class="mt-3 text-muted">Chọn một chức năng từ menu bên trái để bắt đầu quản lý.</p>
+            </div>
+        </div>
+    </div>
+</div>

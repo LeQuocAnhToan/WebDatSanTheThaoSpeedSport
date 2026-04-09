@@ -1,0 +1,99 @@
+﻿@model WebDatSanTheThao.Models.TinTuc
+@{
+    ViewBag.Title = ViewBag.TitleAction;
+    Layout = "~/Areas/WebDatSan_ChuSan/Views/Shared/_LayoutChuSan.cshtml";
+    string imgSrc = string.IsNullOrEmpty(Model.hinhAnh) ? "/Images/default-placeholder.png" : "/Upload/Images/" + Model.hinhAnh;
+}
+
+<div class="container-fluid p-4">
+    <div class="mb-3">
+        <a href="@Url.Action("Index", "QuanLyTinTuc")" class="text-decoration-none text-muted">
+            <i class="fa-solid fa-arrow-left me-1"></i> Quay lại danh sách
+        </a>
+    </div>
+
+    <h3 class="fw-bold text-dark mb-4">@ViewBag.TitleAction</h3>
+
+    <div class="card shadow-sm rounded-4 p-4">
+        @using (Html.BeginForm("CapNhatTinTuc", "QuanLyTinTuc", FormMethod.Post, new { enctype = "multipart/form-data" }))
+        {
+            @Html.HiddenFor(model => model.maTin)
+            @Html.HiddenFor(model => model.hinhAnh)
+            @Html.HiddenFor(model => model.maCS)
+            @Html.HiddenFor(model => model.ngayDang)
+            @Html.HiddenFor(model => model.luotXem)
+
+            <div class="row g-4">
+                <!-- Cột Trái: Nội dung -->
+                <div class="col-md-8">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tiêu đề bài viết <span class="text-danger">*</span></label>
+                        @Html.TextBoxFor(model => model.tieuDe, new { @class = "form-control form-control-lg", required = "required", placeholder = "Nhập tiêu đề hấp dẫn..." })
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Nội dung chi tiết</label>
+                        <!-- Gán ID để CKEditor nhận diện -->
+                        @Html.TextAreaFor(model => model.noiDung, new { @class = "form-control", id = "txtNoiDung", rows = "15" })
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary fw-bold px-5 py-2">
+                            <i class="fa-solid fa-paper-plane me-2"></i>Đăng bài
+                        </button>
+                        <a href="@Url.Action("Index", "QuanLyTinTuc")" class="btn btn-light fw-bold px-4 py-2 ms-2 border">Hủy</a>
+                    </div>
+                </div>
+
+                <!-- Cột Phải: Ảnh đại diện -->
+                <div class="col-md-4">
+                    <div class="card bg-light border-0 sticky-top" style="top: 20px;">
+                        <div class="card-body text-center">
+                            <label class="form-label fw-bold mb-3">Ảnh bìa (Thumbnail)</label>
+
+                            <div class="mb-3 position-relative bg-white rounded-3 p-2 border">
+                                <img id="previewImg" src="@imgSrc" class="rounded-2 object-fit-cover"
+                                     style="width: 100%; height: 200px; display: block;"
+                                     onerror="this.src='/Images/default-placeholder.png'" />
+                            </div>
+
+                            <div class="d-grid">
+                                <label for="fileAnh" class="btn btn-outline-primary">
+                                    <i class="fa-solid fa-image me-2"></i>Chọn ảnh bìa
+                                </label>
+                                <input type="file" name="fileAnh" id="fileAnh" class="d-none" accept="image/*" onchange="previewImage(this)" />
+                            </div>
+                            <div class="form-text mt-2 small">Ảnh này sẽ hiện ở trang danh sách tin.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Tích hợp CKEditor (đảm bảo đúng đường dẫn) -->
+    <script src="~/ckeditor/ckeditor/ckeditor.js"></script>
+
+    <script>
+        // Kích hoạt CKEditor
+        CKEDITOR.replace('txtNoiDung', {
+            height: 500,
+            // Cấu hình upload ảnh (Action ProcessUpload đã sửa để trả về script callback)
+            filebrowserUploadUrl: '/WebDatSan_ChuSan/QuanLyTinTuc/ProcessUpload',
+            filebrowserBrowseUrl: '/WebDatSan_ChuSan/QuanLyTinTuc/ProcessUpload'
+        });
+
+        // Hàm xem trước ảnh bìa
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    $('#previewImg').attr('src', e.target.result);
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}

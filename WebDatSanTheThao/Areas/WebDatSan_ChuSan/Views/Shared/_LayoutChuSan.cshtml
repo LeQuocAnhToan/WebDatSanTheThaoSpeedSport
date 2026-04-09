@@ -1,0 +1,109 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chủ Sân - @ViewBag.Title</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        #sidebar {
+            width: 250px;
+            background-color: #343a40; /* Màu nền tối */
+            color: white;
+            padding-top: 15px;
+            height: 100vh;
+            position: fixed;
+            overflow-y: auto;
+        }
+
+        #content {
+            margin-left: 250px; /* Bằng chiều rộng sidebar */
+            width: 100%;
+            padding: 0;
+        }
+
+        .sidebar-header {
+            padding: 10px 15px;
+            font-size: 1.25rem;
+            font-weight: bold;
+            border-bottom: 1px solid #495057;
+            margin-bottom: 10px;
+        }
+
+        .nav-link-cs {
+            color: #dee2e6;
+            padding: 10px 15px;
+            transition: background-color 0.3s;
+        }
+
+            .nav-link-cs:hover, .nav-link-cs.active {
+                background-color: #495057;
+                color: white;
+            }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Menu -->
+    <div id="sidebar">
+        <div class="sidebar-header">
+            SPEEDSPORT <br /><span class="badge bg-danger">Quản trị Chủ sân</span>
+        </div>
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link nav-link-cs @(ViewBag.ActiveMenu == "Dashboard" ? "active" : "")" href="@Url.Action("Index", "HomeChuSan")">
+                    <i class="fa-solid fa-chart-line me-2"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link nav-link-cs @(ViewBag.ActiveMenu == "QuanLySan" ? "active" : "")" href="@Url.Action("CapNhatSan", "QuanLySan")">
+                    <i class="fa-solid fa-futbol me-2"></i> Quản lý Sân
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link nav-link-cs @(ViewBag.ActiveMenu == "QuanLyLich" ? "active" : "")" href="@Url.Action("Index", "QuanLyLich")">
+                    <i class="fa-solid fa-clock me-2"></i> Quản lý Lịch
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link nav-link-cs @(ViewBag.ActiveMenu == "QuanLyDonHang" ? "active" : "")" href="@Url.Action("Index", "QuanLyDonHang")">
+                    <i class="fa-solid fa-receipt me-2"></i> Đơn hàng/Đặt sân
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link nav-link-cs @(ViewBag.ActiveMenu == "QuanLySanPham" ? "active" : "")" href="@Url.Action("Index", "QuanLySanPham")">
+                    <i class="fa-solid fa-shirt me-2"></i> Sản phẩm/Thuê đồ
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link nav-link-cs @(ViewBag.ActiveMenu == "QuanLyTinTuc" ? "active" : "")" href="@Url.Action("Index", "QuanLyTinTuc")">
+                    <i class="fa-solid fa-newspaper me-2"></i> Quản lý Tin tức
+                </a>
+            </li>
+            <li class="nav-item mt-4">
+                <a class="nav-link nav-link-cs text-warning fw-bold" href="@Url.Action("DangXuat", "WebDatSan_User", new { area = "" })">
+                    <i class="fa-solid fa-right-from-bracket me-2"></i> Đăng xuất
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div id="content">
+        @RenderBody()
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Thêm dòng này để render section "Scripts" -->
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

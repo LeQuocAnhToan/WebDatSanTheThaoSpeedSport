@@ -1,0 +1,120 @@
+﻿@model WebDatSanTheThao.Models.TinTuc
+@{
+    ViewBag.Title = Model.tieuDe;
+    Layout = "~/Views/Shared/_LayoutWebDatSan.cshtml";
+    var tk = Session["TaiKhoan"] as WebDatSanTheThao.Models.TaiKhoan;
+}
+
+<div class="container bg-white shadow-sm rounded-4 p-4 mt-3">
+    <h2 class="fw-bold mb-3">@Model.tieuDe</h2>
+    <p class="text-muted border-bottom pb-3">
+        <i class="fa-regular fa-calendar me-1"></i>
+        @*  SỬA LỖI: Dùng cú pháp @(...) để Razor hiểu trọn vẹn biểu thức và định dạng có giờ phút *@
+        @(Model.ngayDang.HasValue ? Model.ngayDang.Value.ToString("dd/MM/yyyy HH:mm") : "Đang cập nhật")
+        <span class="mx-2">|</span>
+        <i class="fa-regular fa-eye me-1"></i> @Model.luotXem lượt xem
+    </p>
+
+    <img src="~/Upload/Images/@Model.hinhAnh"
+         class="img-fluid rounded-4 mb-3"
+         style="max-height:400px; object-fit:cover;" alt="@Model.tieuDe" />
+
+    <div class="text-dark content-body" style="font-size: 1.1rem; line-height: 1.8; text-align: justify;">
+        @Html.Raw(Model.noiDung)
+    </div>
+
+
+    <hr class="my-5" />
+
+    <!-- KHU VỰC BÌNH LUẬN -->
+    <div class="comments-section">
+        <h4 class="fw-bold mb-4"><i class="fa-regular fa-comments me-2"></i>Bình luận (@Model.BinhLuanTinTucs.Count)</h4>
+
+        <!-- Danh sách bình luận -->
+        <div class="mb-4">
+            @if (Model.BinhLuanTinTucs != null && Model.BinhLuanTinTucs.Any())
+            {
+                foreach (var bl in Model.BinhLuanTinTucs.OrderByDescending(b => b.ngayBinhLuan))
+                {
+                    <div class="d-flex mb-3 border-bottom pb-3">
+                        <!-- Avatar giả định -->
+                        <div class="flex-shrink-0">
+                            <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 45px; height: 45px;">
+                                @(bl.KhachHang != null ? bl.KhachHang.hoTen.Substring(0, 1).ToUpper() : "U")
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <div class="fw-bold text-dark">
+                                @(bl.KhachHang != null ? bl.KhachHang.hoTen : "Người dùng ẩn danh")
+                                <span class="text-muted small fw-normal ms-2">
+                                    <i class="fa-regular fa-clock"></i> @(bl.ngayBinhLuan.HasValue ? bl.ngayBinhLuan.Value.ToString("dd/MM/yyyy HH:mm") : "")
+                                </span>
+                            </div>
+                            <div class="mt-1 text-secondary">
+                                @bl.noiDung
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="text-muted fst-italic">Chưa có bình luận nào. Hãy là người đầu tiên bình luận!</p>
+            }
+        </div>
+
+        <!-- Form gửi bình luận -->
+        <div class="card bg-light border-0 p-3 rounded-4">
+            <h6 class="fw-bold mb-3">Viết bình luận của bạn</h6>
+            @if (TempData["ErrorBL"] != null)
+            {
+                <div class="alert alert-warning py-2">@TempData["ErrorBL"]</div>
+            }
+            @if (TempData["SuccessBL"] != null)
+            {
+                <div class="alert alert-success py-2">@TempData["SuccessBL"]</div>
+            }
+
+            @if (tk != null)
+            {
+                using (Html.BeginForm("ThemBinhLuan", "WebDatSan_Online", FormMethod.Post))
+                {
+                    @Html.Hidden("maTin", Model.maTin)
+                    <div class="mb-3">
+                        <textarea name="noiDung" class="form-control" rows="3" placeholder="Chia sẻ ý kiến của bạn..." required></textarea>
+                    </div>
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary px-4 fw-bold">
+                            <i class="fa-solid fa-paper-plane me-2"></i>Gửi
+                        </button>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="text-center py-3">
+                    <a href="@Url.Action("DangNhap", "WebDatSan_User")" class="btn btn-outline-primary fw-bold">
+                        Đăng nhập để bình luận
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <a href="@Url.Action("TinTuc", "WebDatSan_Online")" class="btn btn-outline-danger mt-4">
+        <i class="fa-solid fa-arrow-left"></i> Quay lại Tin tức
+    </a>
+</div>
+
+<!-- CSS tùy chỉnh cho ảnh trong bài viết -->
+<style>
+    .content-body img {
+        max-width: 100%; /* Đảm bảo ảnh không bị tràn màn hình */
+        height: auto;
+        border-radius: 8px;
+        margin: 15px 0;
+        display: block;
+        margin-left: auto;
+        margin-right: auto; /* Căn giữa ảnh */
+    }
+</style>

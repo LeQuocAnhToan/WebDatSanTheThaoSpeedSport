@@ -1,0 +1,148 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Quản trị hệ thống - @ViewBag.Title</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        body {
+            background-color: #f0f2f5;
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        #sidebar-admin {
+            width: 260px;
+            background-color: #1a202c; /* Màu xanh đen đậm cho Admin */
+            color: #cbd5e0;
+            padding-top: 0;
+            height: 100vh;
+            position: fixed;
+            overflow-y: auto;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        #content-admin {
+            margin-left: 260px;
+            width: 100%;
+            padding: 20px;
+            transition: margin-left 0.3s;
+        }
+
+        .sidebar-brand {
+            background-color: #dc3545; /* Logo nền đỏ nổi bật */
+            color: white;
+            padding: 20px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .nav-link-admin {
+            color: #a0aec0;
+            padding: 12px 20px;
+            font-weight: 500;
+            border-left: 4px solid transparent;
+            transition: all 0.3s;
+            display: block;
+            text-decoration: none;
+        }
+
+            .nav-link-admin:hover {
+                background-color: #2d3748;
+                color: white;
+            }
+
+            .nav-link-admin.active {
+                background-color: #2d3748;
+                color: #63b3ed; /* Màu xanh sáng cho active */
+                border-left-color: #63b3ed;
+            }
+
+            .nav-link-admin i {
+                width: 25px;
+                text-align: center;
+                margin-right: 10px;
+            }
+
+        /* Header trên cùng của phần nội dung */
+        .top-bar {
+            background: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div id="sidebar-admin">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-user-shield me-2"></i>ADMIN
+        </div>
+        <ul class="nav flex-column">
+            <li>
+                <a class="nav-link-admin @(ViewBag.ActiveMenu == "Dashboard" ? "active" : "")" href="@Url.Action("Index", "HomeAdmin")">
+                    <i class="fa-solid fa-gauge-high"></i> Tổng quan
+                </a>
+            </li>
+            <li class="my-2 text-uppercase text-muted small fw-bold px-4">Quản lý Người dùng</li>
+            <li>
+                <a class="nav-link-admin @(ViewBag.ActiveMenu == "QuanLyChuSan" ? "active" : "")" href="@Url.Action("Index", "QuanLyChuSan")">
+                    <i class="fa-solid fa-user-tie"></i> Danh sách Chủ sân
+                </a>
+            </li>
+            <li>
+                <a class="nav-link-admin @(ViewBag.ActiveMenu == "QuanLyKhachHang" ? "active" : "")" href="@Url.Action("Index", "QuanLyKhachHang")">
+                    <i class="fa-solid fa-users"></i> Danh sách Khách hàng
+                </a>
+            </li>
+
+            <li class="my-2 text-uppercase text-muted small fw-bold px-4">Quản lý Nội dung</li>
+            <li>
+                <a class="nav-link-admin @(ViewBag.ActiveMenu == "DuyetSan" ? "active" : "")" href="@Url.Action("Index", "DuyetSan")">
+                    <i class="fa-solid fa-check-double"></i> Duyệt tài khoản Sân
+                </a>
+            </li>
+            <li>
+                <a class="nav-link-admin @(ViewBag.ActiveMenu == "QuanLyTinTuc" ? "active" : "")" href="@Url.Action("Index", "QuanLyTinTuc")">
+                    <i class="fa-solid fa-newspaper"></i> Tin tức hệ thống
+                </a>
+            </li>
+
+            <li class="mt-5">
+                <a class="nav-link-admin text-danger fw-bold" href="@Url.Action("Logout", "HomeAdmin")">
+                    <i class="fa-solid fa-power-off"></i> Đăng xuất
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div id="content-admin">
+        <div class="top-bar">
+            <h4 class="m-0 fw-bold text-dark">@ViewBag.Title</h4>
+            <div class="d-flex align-items-center">
+                <span class="me-2 text-muted">Xin chào, </span>
+                <span class="fw-bold text-primary">Quản trị viên</span>
+                <!-- ĐÃ XÓA ẢNH ĐẠI DIỆN Ở ĐÂY -->
+            </div>
+        </div>
+
+        @RenderBody()
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

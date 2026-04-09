@@ -1,0 +1,68 @@
+﻿@model IEnumerable<WebDatSanTheThao.Models.TinTuc>
+@using System.Text.RegularExpressions
+@{
+    ViewBag.Title = "Tin tức thể thao";
+    Layout = "~/Views/Shared/_LayoutWebDatSan.cshtml";
+}
+
+<h2 class="fw-bold text-center mt-3">Tin tức thể thao</h2>
+<hr class="w-25 mx-auto mb-4" />
+
+<div class="container">
+    @foreach (var item in Model)
+    {
+        <div class="row bg-white shadow-sm rounded-4 p-3 mb-4 align-items-center hover-card">
+            <div class="col-md-4">
+                <a href="@Url.Action("ChiTietTinTuc", "WebDatSan_Online", new { id = item.maTin })">
+                    <img src="~/Upload/Images/@item.hinhAnh" class="img-fluid rounded-4"
+                         style="height: 220px; width: 100%; object-fit: cover;" alt="@item.tieuDe" />
+                </a>
+            </div>
+            <div class="col-md-8">
+                <h4 class="fw-bold">
+                    <a href="@Url.Action("ChiTietTinTuc", "WebDatSan_Online", new { id = item.maTin })"
+                       class="text-decoration-none text-dark hover-red">
+                        @item.tieuDe
+                    </a>
+                </h4>
+                <p class="text-muted mb-1 small">
+                    <i class="fa-regular fa-calendar me-1"></i>
+                    @* SỬA LỖI: Hiển thị đúng định dạng ngày giờ *@
+                    @(item.ngayDang.HasValue ? item.ngayDang.Value.ToString("dd/MM/yyyy HH:mm") : "")
+                    <span class="mx-1">|</span>
+                    <i class="fa-regular fa-eye me-1"></i> @item.luotXem lượt xem
+                </p>
+                <p class="text-secondary three-line-clamp">
+                    @*  SỬA LỖI TÓM TẮT: Loại bỏ HTML tags trước khi hiển thị *@
+                    @{
+                        string plainText = "";
+                        if (!string.IsNullOrEmpty(item.noiDung))
+                        {
+                            // Loại bỏ tất cả thẻ HTML
+                            plainText = Regex.Replace(item.noiDung, "<.*?>", String.Empty);
+                            // Giải mã ký tự đặc biệt (ví dụ &nbsp; -> khoảng trắng)
+                            plainText = WebUtility.HtmlDecode(plainText);
+                            // Cắt chuỗi nếu quá dài
+                            if (plainText.Length > 200) { plainText = plainText.Substring(0, 200) + "..."; }
+                        }
+                    }
+                    @plainText
+                </p>
+                <a href="@Url.Action("ChiTietTinTuc", new { id = item.maTin })"
+                   class="btn btn-outline-danger btn-sm fw-bold rounded-pill px-3">Đọc tiếp</a>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .hover-card:hover {
+        transform: translateY(-3px);
+        transition: all 0.3s;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .hover-red:hover {
+        color: #dc3545 !important;
+    }
+</style>

@@ -1,0 +1,314 @@
+﻿@{
+    ViewBag.Title = "Thông tin cá nhân";
+    Layout = "~/Views/Shared/_LayoutWebDatSan.cshtml";
+
+    var activeTab = ViewBag.ActiveTab as string;
+
+    var hoSo = ViewBag.ModelHoSo as WebDatSanTheThao.Models.HoSoCaNhanViewModel;
+    var lichSuSan = ViewBag.ModelLichSuSan as List<WebDatSanTheThao.Models.LichSuDatSanViewModel>;
+    var lichSuDon = ViewBag.ModelLichSuDon as List<WebDatSanTheThao.Models.LichSuDonHangViewModel>;
+}
+
+<div class="container my-5">
+    <div class="row">
+        <!-- CỘT TRÁI: MENU TAB -->
+        <div class="col-md-3 mb-4">
+            <div class="card shadow-sm rounded-4">
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush rounded-4" id="myTab" role="tablist">
+                        <a class="list-group-item list-group-item-action py-3 fw-bold @(activeTab == "hoso" ? "active" : "")"
+                           id="hoso-tab" data-bs-toggle="tab" href="#hoso" role="tab">
+                            <i class="fa-solid fa-user me-2"></i>Hồ sơ cá nhân
+                        </a>
+                        <a class="list-group-item list-group-item-action py-3 fw-bold @(activeTab == "lichsusan" ? "active" : "")"
+                           id="lichsusan-tab" data-bs-toggle="tab" href="#lichsusan" role="tab">
+                            <i class="fa-solid fa-calendar-check me-2"></i>Lịch sử đặt sân
+                        </a>
+                        <a class="list-group-item list-group-item-action py-3 fw-bold @(activeTab == "lichsudon" ? "active" : "")"
+                           id="lichsudon-tab" data-bs-toggle="tab" href="#lichsudon" role="tab">
+                            <i class="fa-solid fa-box-open me-2"></i>Lịch sử đơn hàng
+                        </a>
+                        <a class="list-group-item list-group-item-action py-3 fw-bold @(activeTab == "doimatkhau" ? "active" : "")"
+                           id="doimatkhau-tab" data-bs-toggle="tab" href="#doimatkhau" role="tab">
+                            <i class="fa-solid fa-key me-2"></i>Đổi mật khẩu
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CỘT PHẢI: NỘI DUNG TAB -->
+        <div class="col-md-9">
+
+            @if (TempData["SuccessMessage"] != null)
+            {<div class="alert alert-success">@TempData["SuccessMessage"]</div>}
+            @if (TempData["ErrorMessage"] != null)
+            {<div class="alert alert-danger">@TempData["ErrorMessage"]</div>}
+
+            <div class="tab-content" id="myTabContent">
+
+                <!-- 1. HỒ SƠ CÁ NHÂN -->
+                <div class="tab-pane fade @(activeTab == "hoso" ? "show active" : "")" id="hoso" role="tabpanel">
+                    <div class="card shadow-sm rounded-4">
+                        <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+                            <h4 class="fw-bold text-primary">Thông tin hồ sơ</h4>
+                        </div>
+                        <div class="card-body">
+                            @using (Html.BeginForm("CapNhatHoSo", "WebDatSan_KhachHang", FormMethod.Post))
+                            {
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Tên đăng nhập:</label>
+                                    <input type="text" class="form-control" value="@hoSo.TenDangNhap" readonly disabled />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Email (Không thể thay đổi):</label>
+                                    <input type="text" class="form-control bg-light" value="@hoSo.Email" readonly />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Họ và tên:</label>
+                                    <input type="text" name="HoTen" class="form-control" value="@hoSo.HoTen" required />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Số điện thoại:</label>
+                                    <input type="text" name="SoDienThoai" class="form-control" value="@hoSo.SoDienThoai" required />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Địa chỉ:</label>
+                                    <textarea name="DiaChi" class="form-control" rows="2">@hoSo.DiaChi</textarea>
+                                </div>
+                                <div class="text-end">
+                                    <button type="submit" class="btn btn-primary fw-bold px-4">
+                                        <i class="fa-solid fa-save me-2"></i>Lưu Thay Đổi
+                                    </button>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. LỊCH SỬ ĐẶT SÂN -->
+                <div class="tab-pane fade @(activeTab == "lichsusan" ? "show active" : "")" id="lichsusan" role="tabpanel">
+                    <div class="card shadow-sm rounded-4 border-0">
+                        <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+                            <h4 class="fw-bold text-danger">Lịch sử đặt sân</h4>
+                            <hr />
+                        </div>
+                        <div class="card-body">
+                            @if (lichSuSan != null && lichSuSan.Any())
+                            {
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Tên sân</th>
+                                                <th>Ngày đặt</th>
+                                                <th>Khung giờ</th>
+                                                <th>Số tiền</th>
+                                                <th>Trạng thái</th>
+                                                <th>Hành động</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in lichSuSan)
+                                            {
+                                                <tr>
+                                                    <td class="fw-bold">@item.TenSan</td>
+                                                    <td>@item.NgayDat.ToString("dd/MM/yyyy")</td>
+                                                    <td>@item.KhungGio</td>
+                                                    <td class="text-danger fw-bold">@String.Format("{0:0,0}₫", item.TongTien)</td>
+                                                    <td>
+                                                        @* ✅ LOGIC HIỂN THỊ 4 TRẠNG THÁI CUỐI CÙNG *@
+                                                        @if (item.TrangThai == "Đã hủy")
+                                                        {<span class="badge bg-secondary">Đã hủy</span> }
+                                                        else if (item.TrangThai == "Đã hoàn thành")
+                                                        { <span class="badge bg-success">Đã hoàn thành</span> }
+                                                        else if (item.TrangThai == "Không hoàn thành")
+                                                        { <span class="badge bg-danger">Không hoàn thành</span> }
+                                                        else
+                                                        { <span class="badge bg-primary">Đã đặt cọc</span>}
+                                                    </td>
+                                                    <td>
+                                                        @if (item.CoTheHuy)
+                                                        {
+                                                            using (Html.BeginForm("HuyDatSan", "WebDatSan_KhachHang", new { maDatSan = item.MaDatSan }, FormMethod.Post))
+                                                            {
+                                                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Bạn có chắc chắn muốn hủy lịch này? Tiền cọc sẽ được hoàn lại theo chính sách.');">
+                                                                    <i class="fa-solid fa-xmark me-1"></i>Hủy đặt
+                                                                </button>
+                                                            }
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="text-center py-5 text-muted">
+                                    <i class="fa-solid fa-calendar-xmark display-4 mb-3"></i>
+                                    <p>Bạn chưa có lịch đặt sân nào.</p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                    <!-- 3. LỊCH SỬ ĐƠN HÀNG -->
+                <div class="tab-pane fade @(activeTab == "lichsudon" ? "show active" : "")" id="lichsudon" role="tabpanel">
+                    <div class="card shadow-sm rounded-4 border-0">
+                        <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+                            <h4 class="fw-bold text-success">Lịch sử mua hàng</h4>
+                            <hr />
+                        </div>
+                        <div class="card-body">
+                            @if (lichSuDon != null && lichSuDon.Any())
+                            {
+                                foreach (var don in lichSuDon)
+                                {
+                                    <div class="border rounded-3 mb-3 p-3 bg-white">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <div>
+                                                <span class="fw-bold">Mã đơn: #@don.MaDH</span>
+                                                <span class="text-muted ms-2 small">@don.NgayDat.ToString("dd/MM/yyyy HH:mm")</span>
+                                            </div>
+                                            <span class="fw-bold text-danger">@String.Format("{0:0,0}₫", don.TongTien)</span>
+                                        </div>
+
+                                        @* ✅ HIỂN THỊ TÊN SÂN *@
+                                        <div class="mb-2">
+                                            <i class="fa-solid fa-location-dot text-danger me-1"></i>
+                                            <span class="fw-semibold">@don.TenSan</span>
+                                        </div>
+
+                                        <div class="mb-2">
+                                            @* ✅ TRẠNG THÁI ĐƠN GIẢN *@
+                                            @if (don.TrangThai == "Đã đặt")
+                                            {
+                                                <span class="badge bg-primary">Đã đặt</span>
+                                            }
+                                            else if (don.TrangThai == "Đã hủy")
+                                            {
+                                                <span class="badge bg-secondary">Đã hủy</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-success">Đã thanh toán</span> @* Giả sử bất kỳ trạng thái nào khác là đã được xử lý/thanh toán *@
+                                            }
+                                        </div>
+
+                                        <!-- Nút Xem chi tiết (Collapse) -->
+                                        <a class="btn btn-sm btn-link text-decoration-none p-0 mb-2" data-bs-toggle="collapse" href="#detail-@don.MaDH" role="button">
+                                            Xem chi tiết <i class="fa-solid fa-chevron-down"></i>
+                                        </a>
+
+                                        <div class="collapse mt-2" id="detail-@don.MaDH">
+                                            <div class="card card-body bg-light border-0">
+                                                <h6>Sản phẩm:</h6>
+                                                <ul class="list-group list-group-flush mb-3">
+                                                    @foreach (var sp in don.ChiTiet)
+                                                    {
+                                                        <li class="list-group-item bg-transparent d-flex justify-content-between">
+                                                            <span>@sp.TenSP x @sp.SoLuong</span>
+                                                            <span>@String.Format("{0:0,0}₫", sp.ThanhTien)</span>
+                                                        </li>
+                                                    }
+                                                </ul>
+                                                <p class="small text-muted">Thông tin nhận hàng: @hoSo.HoTen - @hoSo.SoDienThoai - @hoSo.DiaChi</p>
+                                            </div>
+                                        </div>
+
+                                        @*  NÚT HỦY ĐƠN (Chỉ hiện khi "Đã đặt") *@
+                                        @if (don.TrangThai == "Đã đặt")
+                                        {
+                                            <div class="mt-2 text-end">
+                                                @using (Html.BeginForm("HuyDonHang", "WebDatSan_KhachHang", new { maDH = don.MaDH }, FormMethod.Post))
+                                                {
+                                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Hủy đơn hàng này?');">
+                                                        <i class="fa-solid fa-trash me-1"></i>Hủy đơn
+                                                    </button>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <div class="text-center py-5 text-muted">
+                                    <i class="fa-solid fa-cart-shopping display-4 mb-3"></i>
+                                    <p>Bạn chưa có đơn hàng nào.</p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+                    <!-- 4. ĐỔI MẬT KHẨU -->
+                    <div class="tab-pane fade @(activeTab == "doimatkhau" ? "show active" : "")" id="doimatkhau" role="tabpanel">
+                        <div class="card shadow-sm rounded-4">
+                            <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+                                <h4 class="fw-bold text-dark">Đổi mật khẩu</h4>
+                                <p class="text-muted small">Quy trình bảo mật: Xác thực thông tin -> Nhận mã PIN qua Email -> Đổi mật khẩu.</p>
+                            </div>
+                            <div class="card-body">
+                                @if (TempData["PinSent"] == null)
+                                {
+                                    <!-- BƯỚC 1: XÁC THỰC THÔNG TIN -->
+                                    using (Html.BeginForm("GuiMaPIN", "WebDatSan_KhachHang", FormMethod.Post))
+                                    {
+                                        <div class="mb-3">
+                                            <label class="form-label">Nhập Email đã đăng ký:</label>
+                                            <input type="email" name="email" class="form-control" required />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Nhập Số điện thoại đã đăng ký:</label>
+                                            <input type="text" name="sdt" class="form-control" required />
+                                        </div>
+                                        <button type="submit" class="btn btn-warning fw-bold text-dark w-100">
+                                            <i class="fa-solid fa-paper-plane me-2"></i>Gửi mã PIN xác thực
+                                        </button>
+                                    }
+                                }
+                                else
+                                {
+                                    <!-- BƯỚC 2: NHẬP PIN VÀ ĐỔI PASS -->
+                                    <div class="alert alert-info">Mã PIN đã được gửi. Vui lòng kiểm tra Email.</div>
+                                    using (Html.BeginForm("XacNhanDoiMatKhau", "WebDatSan_KhachHang", FormMethod.Post))
+                                    {
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">Nhập mã PIN (6 số):</label>
+                                            <input type="text" name="maPIN" class="form-control" required maxlength="6" />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">Mật khẩu mới:</label>
+                                            <input type="password" name="matKhauMoi" class="form-control" required />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">Xác nhận mật khẩu mới:</label>
+                                            <input type="password" name="xacNhanMatKhau" class="form-control" required />
+                                        </div>
+                                        <button type="submit" class="btn btn-success fw-bold w-100">
+                                            <i class="fa-solid fa-check-circle me-2"></i>Đổi mật khẩu
+                                        </button>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .list-group-item.active {
+        background-color: #dc3545; /* Màu đỏ chủ đạo */
+        border-color: #dc3545;
+    }
+
+    .nav-pills .nav-link.active {
+        background-color: #dc3545;
+    }
+</style>

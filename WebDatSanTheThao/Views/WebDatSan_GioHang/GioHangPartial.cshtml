@@ -1,0 +1,11 @@
+﻿@* Views/WebDatSan_GioHang/GioHangPartial.cshtml *@
+@{
+    // 1. Nhận giá trị từ ViewBag
+    int soLuong = (int)(ViewBag.TongSoLuong ?? 0);
+}
+
+@* 2. Hiển thị giá trị trong badge *@
+<span class="badge rounded-pill bg-danger ms-1"  
+         style="font-size: 0.8em;">
+    @soLuong
+</span>

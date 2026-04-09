@@ -1,0 +1,134 @@
+﻿@model IEnumerable<WebDatSanTheThao.Models.ChuSan>
+
+@{
+    ViewBag.Title = "Quản lý Chủ sân";
+    Layout = "~/Areas/WebDatSan_Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="card shadow-sm border-0 rounded-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-bold text-primary"><i class="fa-solid fa-user-tie me-2"></i>Danh sách Đối tác Chủ sân</h5>
+
+        @using (Html.BeginForm("Index", "QuanLyChuSan", FormMethod.Get, new { @class = "d-flex" }))
+        {
+            <input type="text" name="searchString" class="form-control me-2" placeholder="Tìm theo tên, SĐT..." value="@Request.QueryString["searchString"]" />
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i></button>
+        }
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">ID</th>
+                        <th>Họ tên</th>
+                        <th>Tài khoản / Email</th>
+                        <th>SĐT / Địa chỉ</th>
+                        <th>Ngày tham gia</th>
+                        <th>Trạng thái</th>
+                        <th class="text-center">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-bold">#@item.maCS</td>
+                                <td>
+                                    <div class="fw-bold">@item.hoTen</div>
+                                    <div class="small text-muted">@item.SanTheThaos.Count() sân đang hoạt động</div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark">@item.TaiKhoan.tenTaiKhoan</div>
+                                    <div class="small text-muted">@item.TaiKhoan.email</div>
+                                </td>
+                                <td style="width: 25%;">
+                                    <div class="mb-1"><i class="fa-solid fa-phone me-1 text-secondary"></i>@item.sdt</div>
+                                    <div class="small text-muted address-text" title="@item.diaChi">
+                                        <i class="fa-solid fa-location-dot me-1"></i>@item.diaChi
+                                    </div>
+                                </td>
+                                <td>@(item.ngayTao.HasValue ? item.ngayTao.Value.ToString("dd/MM/yyyy") : "-")</td>
+                                <td>
+                                    @if (item.TaiKhoan.trangThai == "HoatDong" || item.TaiKhoan.trangThai == "Hoạt động")
+                                    {
+                                        <span class="badge bg-success">Hoạt động</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Đã khóa</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <a href="@Url.Action("ChiTiet", "QuanLyChuSan", new { id = item.maCS })" class="btn btn-info btn-sm text-white" title="Xem chi tiết">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </a>
+
+                                    @if (item.TaiKhoan.trangThai == "HoatDong" || item.TaiKhoan.trangThai == "Hoạt động")
+                                    {
+                                        <button class="btn btn-warning btn-sm" onclick="doiTrangThai(@item.maTK, 'BiKhoa')" title="Khóa tài khoản">
+                                            <i class="fa-solid fa-lock"></i>
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-success btn-sm" onclick="doiTrangThai(@item.maTK, 'HoatDong')" title="Mở khóa">
+                                            <i class="fa-solid fa-lock-open"></i>
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">Không tìm thấy dữ liệu.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .address-text {
+        white-space: normal;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        line-height: 1.4;
+    }
+</style>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        function doiTrangThai(maTK, trangThai) {
+            var actionName = trangThai === 'BiKhoa' ? 'KHÓA' : 'MỞ KHÓA';
+            if (confirm('Bạn có chắc chắn muốn ' + actionName + ' tài khoản này không?')) {
+                $.ajax({
+                    
+                    url: '@Url.Action("CapNhatTrangThai", "QuanLyChuSan")',
+                    type: 'POST',
+                    data: { maTK: maTK, trangThaiMoi: trangThai },
+                    success: function (res) {
+                        if (res.success) {
+                            alert(res.message);
+                            location.reload();
+                        } else {
+                            alert(res.message);
+                        }
+                    },
+                    error: function () {
+                        alert("Lỗi kết nối server. Vui lòng kiểm tra lại đường dẫn.");
+                    }
+                });
+            }
+        }
+    </script>
+}

@@ -1,0 +1,89 @@
+﻿@model WebDatSanTheThao.Models.TinTuc
+@{
+    ViewBag.Title = "Chi tiết bài viết";
+    Layout = "~/Areas/WebDatSan_Admin/Views/Shared/_LayoutAdmin.cshtml";
+    string imgSrc = string.IsNullOrEmpty(Model.hinhAnh) ? "/Images/default-placeholder.png" : "/Upload/Images/" + Model.hinhAnh;
+}
+
+<div class="container-fluid">
+    <div class="mb-3">
+        <a href="@Url.Action("Index", "QuanLyTinTuc")" class="text-decoration-none text-muted">
+            <i class="fa-solid fa-arrow-left me-1"></i> Quay lại danh sách
+        </a>
+    </div>
+
+    <div class="card shadow-sm rounded-4 border-0">
+        <div class="card-body p-4">
+            <h2 class="fw-bold mb-3 text-primary">@Model.tieuDe</h2>
+
+            <div class="d-flex align-items-center mb-4 text-muted small border-bottom pb-3">
+                <span class="me-3"><i class="fa-regular fa-calendar me-1"></i> @(Model.ngayDang.HasValue ? Model.ngayDang.Value.ToString("dd/MM/yyyy HH:mm") : "")</span>
+                <span class="me-3"><i class="fa-regular fa-eye me-1"></i> @Model.luotXem lượt xem</span>
+                <span>
+                    <i class="fa-solid fa-user-pen me-1"></i>
+                    Người đăng:
+                    <strong>
+                        @(Model.ChuSan != null ? Model.ChuSan.hoTen : (Model.QuanTriVien != null ? Model.QuanTriVien.hoTen : "Admin"))
+                    </strong>
+                </span>
+            </div>
+
+            <!-- Ảnh bìa -->
+            <div class="text-center mb-4">
+                <img src="@imgSrc" class="img-fluid rounded-3 shadow-sm" style="max-height: 400px; object-fit: cover;" onerror="this.src='/Images/default-placeholder.png'" />
+            </div>
+
+            <!-- Nội dung bài viết -->
+            <div class="content-body text-dark" style="font-size: 1.1rem; line-height: 1.8; text-align: justify;">
+                @Html.Raw(Model.noiDung)
+            </div>
+
+            <hr class="my-5" />
+
+            <div class="d-flex justify-content-end gap-2">
+                <button class="btn btn-danger fw-bold" onclick="xoaTinHienTai(@Model.maTin)">
+                    <i class="fa-solid fa-trash me-2"></i> Xóa bài viết này
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Style cho ảnh trong nội dung bài viết -->
+<style>
+    .content-body img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin: 15px 0;
+        display: block;
+        margin-left: auto;
+        margin-right: auto;
+    }
+</style>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        function xoaTinHienTai(id) {
+            if (confirm('CẢNH BÁO: Bạn có chắc chắn muốn xóa bài viết này không?')) {
+                $.ajax({
+                    url: '/WebDatSan_Admin/QuanLyTinTuc/XoaTin',
+                    type: 'POST',
+                    data: { id: id },
+                    success: function (res) {
+                        if (res.success) {
+                            alert(res.message);
+                            window.location.href = '@Url.Action("Index", "QuanLyTinTuc")';
+                        } else {
+                            alert(res.message);
+                        }
+                    },
+                    error: function () {
+                        alert("Lỗi kết nối server.");
+                    }
+                });
+            }
+        }
+    </script>
+}

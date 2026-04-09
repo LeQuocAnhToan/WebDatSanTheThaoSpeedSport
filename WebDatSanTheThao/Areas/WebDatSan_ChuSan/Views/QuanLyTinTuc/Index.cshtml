@@ -1,0 +1,206 @@
+﻿@model IEnumerable<WebDatSanTheThao.Models.TinTuc>
+@using System.Text.RegularExpressions
+@{
+    ViewBag.Title = "Quản lý Tin tức";
+    Layout = "~/Areas/WebDatSan_ChuSan/Views/Shared/_LayoutChuSan.cshtml";
+
+    // Helper hiển thị ảnh
+    Func<string, string> GetImgUrl = (tenFile) =>
+    {
+        if (string.IsNullOrEmpty(tenFile)) return "/Images/default-placeholder.png";
+        return "/Upload/Images/" + tenFile;
+    };
+}
+
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold text-dark"><i class="fa-solid fa-newspaper me-2"></i>Quản lý Tin Tức & Sự kiện</h3>
+        <a href="@Url.Action("CapNhatTinTuc", "QuanLyTinTuc")" class="btn btn-success fw-bold">
+            <i class="fa-solid fa-pen-to-square me-2"></i>Viết bài mới
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fa-solid fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm rounded-4 p-0 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4" style="width: 50px;">#</th>
+                        <th style="width: 120px;">Hình ảnh</th>
+                        <th>Tiêu đề bài viết</th>
+                        <th style="width: 150px;">Ngày đăng</th>
+                        <th style="width: 100px;" class="text-center">Lượt xem</th>
+                        <th style="width: 100px;" class="text-center">Bình luận</th> <!-- Cột mới -->
+                        <th style="width: 150px;" class="text-center">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        int i = 1;
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-bold text-muted">@i</td>
+                                <td>
+                                    <img src="@GetImgUrl(item.hinhAnh)"
+                                         class="rounded-3 object-fit-cover border"
+                                         style="width: 100px; height: 60px;"
+                                         onerror="this.src='/Images/default-placeholder.png'" />
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark text-truncate" style="max-width: 400px;" title="@item.tieuDe">
+                                        @item.tieuDe
+                                    </div>
+                                    <div class="small text-muted text-truncate" style="max-width: 400px;">
+                                        @* SỬA LỖI TÓM TẮT *@
+                                        @{
+                                            string plainText = "";
+                                            if (!string.IsNullOrEmpty(item.noiDung))
+                                            {
+                                                plainText = Regex.Replace(item.noiDung, "<.*?>", String.Empty);
+                                                plainText = WebUtility.HtmlDecode(plainText);
+                                                if (plainText.Length > 100) { plainText = plainText.Substring(0, 100) + "..."; }
+                                            }
+                                        }
+                                        @plainText
+                                    </div>
+                                </td>
+                                <td class="text-muted small">
+                                    <i class="fa-regular fa-clock me-1"></i>@item.ngayDang.Value.ToString("dd/MM/yyyy HH:mm")
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-secondary rounded-pill">@item.luotXem</span>
+                                </td>
+                                <td class="text-center">
+                                    <!-- ✅ NÚT XEM BÌNH LUẬN -->
+                                    <button class="btn btn-outline-info btn-sm position-relative" onclick="xemBinhLuan(@item.maTin)">
+                                        <i class="fa-regular fa-comments"></i>
+                                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                            @item.BinhLuanTinTucs.Count
+                                        </span>
+                                    </button>
+                                </td>
+                                <td class="text-center">
+                                    <a href="@Url.Action("CapNhatTinTuc", "QuanLyTinTuc", new { id = item.maTin })" class="btn btn-primary btn-sm me-2" title="Sửa">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </a>
+                                    <button class="btn btn-outline-danger btn-sm" onclick="xoaTin(@item.maTin)" title="Xóa">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            i++;
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="fa-regular fa-file-lines fs-1 mb-3 d-block"></i>
+                                Chưa có bài viết nào. Hãy chia sẻ thông tin ngay!
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+<!-- ✅ MODAL HIỂN THỊ BÌNH LUẬN -->
+<div class="modal fade" id="modalBinhLuan" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content rounded-4">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title fw-bold">Danh sách bình luận</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="modalBodyBL">
+                <!-- Nội dung bình luận sẽ được load vào đây -->
+                <div class="text-center"><div class="spinner-border text-primary"></div></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        function xoaTin(id) { /* Code cũ giữ nguyên */
+            if (confirm('Xóa tin này?')) {
+                $.post('/WebDatSan_ChuSan/QuanLyTinTuc/XoaTinTuc', { id: id }, function (res) {
+                    if (res.success) location.reload(); else alert(res.message);
+                });
+            }
+        }
+
+        // ✅ SCRIPT XỬ LÝ BÌNH LUẬN
+        function xemBinhLuan(maTin) {
+            var modal = new bootstrap.Modal(document.getElementById('modalBinhLuan'));
+            modal.show();
+            $('#modalBodyBL').html('<div class="text-center py-3"><div class="spinner-border text-info"></div><p>Đang tải bình luận...</p></div>');
+
+            $.ajax({
+                url: '/WebDatSan_ChuSan/QuanLyTinTuc/GetBinhLuan',
+                type: 'GET',
+                data: { maTin: maTin },
+                success: function (res) {
+                    if (res.success) {
+                        var html = '';
+                        if (res.data.length === 0) {
+                            html = '<p class="text-center text-muted fst-italic my-4">Chưa có bình luận nào.</p>';
+                        } else {
+                            $.each(res.data, function (i, bl) {
+                                html += `
+                                        <div class="d-flex justify-content-between align-items-start border-bottom py-3" id="row-bl-${bl.MaBL}">
+                                            <div>
+                                                <div class="fw-bold text-primary mb-1">
+                                                    ${bl.TenKH}
+                                                    <small class="text-muted fw-normal ms-2" style="font-size:0.8rem">${bl.NgayBL}</small>
+                                                </div>
+                                                <div class="text-dark">${bl.NoiDung}</div>
+                                            </div>
+                                            <button class="btn btn-sm btn-outline-danger" onclick="xoaBinhLuan(${bl.MaBL})" title="Xóa bình luận này">
+                                                <i class="fa-solid fa-times"></i>
+                                            </button>
+                                        </div>
+                                    `;
+                            });
+                        }
+                        $('#modalBodyBL').html(html);
+                    } else {
+                        $('#modalBodyBL').html('<p class="text-danger text-center">' + res.message + '</p>');
+                    }
+                },
+                error: function () {
+                    $('#modalBodyBL').html('<p class="text-danger text-center">Lỗi kết nối server.</p>');
+                }
+            });
+        }
+
+        function xoaBinhLuan(maBL) {
+            if (confirm('Bạn có chắc muốn xóa bình luận này không?')) {
+                $.post('/WebDatSan_ChuSan/QuanLyTinTuc/XoaBinhLuan', { maBL: maBL }, function (res) {
+                    if (res.success) {
+                        $('#row-bl-' + maBL).fadeOut(300, function () { $(this).remove(); });
+                    } else {
+                        alert(res.message || "Lỗi khi xóa.");
+                    }
+                });
+            }
+        }
+    </script>
+}

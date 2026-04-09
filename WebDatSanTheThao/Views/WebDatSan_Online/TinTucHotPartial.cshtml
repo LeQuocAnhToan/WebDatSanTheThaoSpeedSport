@@ -1,0 +1,62 @@
+﻿@model IEnumerable<WebDatSanTheThao.Models.TinTuc>
+@using System.Text.RegularExpressions
+
+<h3 class="fw-bold mb-3 text-center">Tin tức hot 🔥</h3>
+<div class="row justify-content-center">
+    @foreach (var item in Model)
+    {
+        string imgUrl = string.IsNullOrEmpty(item.hinhAnh) ? "/Images/default-placeholder.png" : "/Upload/Images/" + item.hinhAnh;
+
+        <div class="col-md-3 col-sm-6 mb-4">
+            <div class="card shadow-sm border-0 rounded-4 h-100 hover-card">
+                <a href="@Url.Action("ChiTietTinTuc", "WebDatSan_Online", new { id = item.maTin })">
+                    <img src="@imgUrl"
+                         class="card-img-top rounded-top-4"
+                         style="height:180px; object-fit:cover;"
+                         onerror="this.src='/Images/default-placeholder.png'" />
+                </a>
+                <div class="card-body">
+                    <h6 class="fw-bold">
+                        <a href="@Url.Action("ChiTietTinTuc", "WebDatSan_Online", new { id = item.maTin })"
+                           class="text-decoration-none text-dark hover-red two-line-clamp">
+                            @item.tieuDe
+                        </a>
+                    </h6>
+                    <p class="text-muted mb-1" style="font-size: 0.85rem;">
+                        @* SỬA LỖI TÓM TẮT *@
+                        @{
+                            string plainText = "";
+                            if (!string.IsNullOrEmpty(item.noiDung))
+                            {
+                                plainText = Regex.Replace(item.noiDung, "<.*?>", String.Empty);
+                                plainText = WebUtility.HtmlDecode(plainText);
+                                if (plainText.Length > 80) { plainText = plainText.Substring(0, 80) + "..."; }
+                            }
+                        }
+                        @plainText
+                    </p>
+                    
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .hover-card:hover {
+        transform: translateY(-3px);
+        transition: all 0.3s;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+    }
+
+    .hover-red:hover {
+        color: #dc3545 !important;
+    }
+
+    .two-line-clamp {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+</style>

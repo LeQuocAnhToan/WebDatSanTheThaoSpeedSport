@@ -1,0 +1,592 @@
+﻿@model WebDatSanTheThao.Models.ChiTietSanViewModel
+
+@{
+
+    ViewBag.Title = "Chi tiết sân";
+
+    Layout = "~/Views/Shared/_LayoutWebDatSan.cshtml";
+
+
+    // Lấy thông tin Khách hàng đã đăng nhập
+    WebDatSanTheThao.Models.TaiKhoan tk = Session["TaiKhoan"] as WebDatSanTheThao.Models.TaiKhoan;
+    WebDatSanTheThao.Models.KhachHang kh = null;
+    if (tk != null)
+    {
+        // Tái tạo DB context ngắn gọn để lấy KhachHang, tránh lỗi NullRef nếu chưa có KhachHang
+        var dbTemp = new WebDatSanTheThao.Models.WebDatSan_OnlineEntities3();
+        kh = dbTemp.KhachHangs.FirstOrDefault(x => x.maTK == tk.maTK);
+    }
+
+}
+
+
+
+<div class="container mt-4">
+
+
+
+    <div class="row g-4">
+
+        <div class="col-md-6">
+            <div id="sanCarousel" class="carousel slide shadow rounded-4" data-bs-ride="carousel">
+                <div class="carousel-inner rounded-4">
+                    <!-- Ảnh Chính -->
+                    <div class="carousel-item active">
+                        <!-- ✅ SỬA: Đường dẫn /Upload/Images/ -->
+                        <img src="/Upload/Images/@Model.San.hinhAnh"
+                             class="d-block w-100"
+                             style="height: 350px; object-fit: cover;"
+                             alt="@Model.San.tenSan - Ảnh chính"
+                             onerror="this.src='/Images/default-placeholder.png'">
+                    </div>
+
+                    
+                    @if (Model.ListAnhPhu != null)
+                    {
+                        foreach (var anh in Model.ListAnhPhu)
+                        {
+                            <div class="carousel-item">
+                                
+                                <img src="/Upload/Images/@anh" class="d-block w-100" style="height: 350px; object-fit: cover;" alt="@Model.San.tenSan - Ảnh phụ" onerror="this.src='/Images/default-placeholder.png'">
+                            </div>
+                        }
+                    }
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#sanCarousel" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Previous</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#sanCarousel" data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Next</span>
+                </button>
+            </div>
+        </div>
+
+
+
+        <div class="col-md-6">
+
+            <div class="card shadow-sm rounded-4 h-100">
+
+                <div class="card-body">
+
+                    <h2 class="fw-bold text-danger">@Model.San.tenSan</h2>
+
+
+
+                    <p class="text-muted mb-3">
+
+                        <i class="fa-solid fa-map-pin me-1"></i>
+
+                        @Model.San.diaChi
+
+                    </p>
+
+
+
+                    <p><strong>Loại sân:</strong> @Model.San.loaiSan</p>
+
+                    <p><strong>Số sân:</strong> @Model.San.soLuongSan</p>
+
+                    <p><strong>Mô tả:</strong> @Model.San.moTa</p>
+
+
+
+                    <h4 class="fw-bold text-success my-3">
+
+                        Giá thuê/khung giờ: @(Model.GiaThue.HasValue ? String.Format("{0:0,0}₫", Model.GiaThue.Value) : "Liên hệ")
+
+                    </h4>
+
+
+
+                    <div class="mt-2">
+
+                        <strong>Đánh giá trung bình:</strong>
+
+                        @{
+
+                            int rating = (int)Math.Round(Model.DiemTrungBinh);
+
+                        }
+
+                        @for (int star = 0; star < rating; star++)
+
+                        {
+
+                            <i class="fa-solid fa-star text-warning"></i>
+
+                        }
+
+                        @for (int star = 0; star < 5 - rating; star++)
+
+                        {
+
+                            <i class="fa-regular fa-star text-secondary"></i>
+
+                        }
+
+
+
+                        <span class="ms-1 fw-bold text-primary">(@Model.DiemTrungBinh.ToString("0.0"))</span>
+
+                        <span class="text-muted">(@Model.DanhGia.Count() đánh giá)</span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+---
+
+
+
+<div class="container mt-5">
+
+    <h3 class="fw-bold text-danger"><i class="fa-solid fa-calendar-check me-2"></i>Đặt sân theo yêu cầu</h3>
+
+    <hr />
+
+    <div class="card p-4 shadow-sm rounded-4">
+
+        @* Giả định bạn sẽ có action "DatSanYeuCau" để xử lý form này *@
+
+        @using (Html.BeginForm("DatSanYeuCau", "WebDatSan_Online", FormMethod.Post, new { @class = "row g-3" }))
+
+        {
+
+            @Html.Hidden("maSan", Model.San.maSan)
+
+
+
+            <div class="col-md-4">
+
+                <label for="NgayDat" class="form-label fw-bold">Chọn ngày:</label>
+
+                <input type="date" id="NgayDat" name="ngayDat" class="form-control" min="@ViewBag.MinDate" required />
+
+            </div>
+
+            <div class="col-md-4">
+
+                <label for="GioBatDau" class="form-label fw-bold">Giờ bắt đầu:</label>
+
+                <input type="time" id="GioBatDau" name="gioBatDau" class="form-control" required />
+
+            </div>
+
+            <div class="col-md-4">
+
+                <label for="ThoiGian" class="form-label fw-bold">Thời gian thuê (phút):</label>
+
+                <input type="number" id="ThoiGian" name="thoiGian" class="form-control" min="60" value="@(Model.San.loaiSan.Contains("Bóng đá") ? "90" : "60")" required />
+
+                <small class="text-muted">(@(Model.San.loaiSan.Contains("Bóng đá") ? "90 phút/trận" : "60 phút/khung giờ"))</small>
+
+            </div>
+
+            <div class="col-12">
+
+                <label for="GhiChu" class="form-label fw-bold">Ghi chú (Tùy chọn):</label>
+
+                <textarea id="GhiChu" name="ghiChu" class="form-control" rows="2"></textarea>
+
+            </div>
+
+            <div class="col-12 text-center">
+
+                <button type="submit" class="btn btn-danger btn-lg fw-bold px-5 mt-3">
+
+                    <i class="fa-solid fa-paper-plane me-2"></i>Gửi yêu cầu đặt sân
+
+                </button>
+
+            </div>
+
+        }
+
+    </div>
+
+</div>
+
+
+
+---
+
+
+
+<div class="container mt-5">
+
+    <h3 class="fw-bold text-danger"><i class="fa-solid fa-clock me-2"></i>Lịch sân có sẵn trong tuần</h3>
+
+    <hr />
+
+
+
+    <ul class="nav nav-tabs mb-3" id="lichSanTabs" role="tablist">
+
+        @{
+
+            int idx = 0;
+
+            System.Globalization.CultureInfo culture = new System.Globalization.CultureInfo("vi-VN");
+
+        }
+
+        @foreach (var ngayFull in Model.DanhSachNgay)
+
+        {
+
+            // Cần parse lại ngày để lấy tên thứ (ngàyFull có định dạng "dd/MM/yyyy dddd")
+
+            string[] parts = ngayFull.Split(' ');
+
+            string ngay = parts[0];
+
+            string dayOfWeek = parts.Length > 1 ? parts[1] : "";
+
+
+
+            <li class="nav-item" role="presentation">
+
+                <button class="nav-link @(idx == 0 ? "active" : "")"
+                        id="tab-@idx"
+                        data-bs-toggle="tab"
+                        data-bs-target="#ngay-@idx"
+                        role="tab"
+                        title="@dayOfWeek, @ngay">
+
+                    @ngay @dayOfWeek
+
+                </button>
+
+            </li>
+
+            idx++;
+
+        }
+
+    </ul>
+
+
+
+    <div class="tab-content">
+
+        @{
+
+            int i = 0;
+
+        }
+
+        @foreach (var ngayFull in Model.DanhSachNgay)
+
+        {
+
+            // Vì key trong Dictionary là chuỗi đầy đủ: "dd/MM/yyyy dddd"
+
+            <div class="tab-pane fade @(i == 0 ? "show active" : "")"
+                 id="ngay-@i"
+                 role="tabpanel">
+
+
+
+                <div class="row g-3">
+
+                    @foreach (var slot in Model.LichTheoNgay[ngayFull])
+
+                    {
+
+                        <div class="col-6 col-md-3 col-lg-2">
+
+                            <div class="p-3 rounded-3 border text-center
+
+                                @(slot.QuaHan ? "bg-light text-muted" :
+
+                                  (slot.SoLuongDaDat >= slot.TongSoLuong ? "bg-danger text-white" : "bg-success text-white"))"
+                                 title="Còn trống: @(slot.TongSoLuong - slot.SoLuongDaDat)">
+
+
+
+                                <strong>@slot.GioBD - @slot.GioKT</strong>
+
+
+
+                                <div class="mt-1">
+
+                                    @{
+
+                                        if (slot.QuaHan)
+
+                                        {
+
+                                            <span class="fw-bold">Quá giờ</span>;
+
+                                        }
+
+                                        else if (slot.SoLuongDaDat >= slot.TongSoLuong)
+
+                                        {
+
+                                            <span class="fw-bold">Hết sân</span>;
+
+                                        }
+
+                                        else
+
+                                        {
+
+                                            <a href="@Url.Action("DatSan", "WebDatSan_Online",
+
+                                                    new { id = Model.San.maSan, ngay = ngayFull, gioBD = slot.GioBD })"
+                                               class="btn btn-light btn-sm fw-bold">
+
+                                                Đặt ngay
+
+                                            </a>
+
+                                        }
+
+                                    }
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    }
+
+                </div>
+
+            </div>
+
+            i++;
+
+        }
+
+    </div>
+
+</div>
+
+
+
+---
+
+
+
+<div class="container mt-5">
+
+    <h3 class="fw-bold text-danger"><i class="fa-solid fa-shirt me-2"></i>Đặt đồ đi kèm</h3>
+
+    <hr />
+
+
+
+
+
+
+    @* HIỂN THỊ THÔNG BÁO ĐIỀU KIỆN ĐẶT ĐỒ *@
+    @{
+        string message = "";
+        string alertClass = "alert-info";
+        bool canOrder = false;
+
+        switch (Model.TrangThaiDatDo)
+        {
+            case "NOT_LOGGED_IN":
+                message = "Vui lòng ĐĂNG NHẬP để đặt và thuê sản phẩm đi kèm.";
+                alertClass = "alert-warning";
+                break;
+            case "NOT_PLACED_YET":
+                message = "Vui lòng ĐẶT SÂN thành công trước, sau đó bạn có thể đặt và thuê đồ đi kèm.";
+                alertClass = "alert-warning";
+                break;
+            case "AWAITING_APPROVAL":
+                message = "Đơn đặt sân của bạn đang CHỜ XÁC NHẬN từ Chủ sân. Sau khi được duyệt, bạn sẽ có thể đặt đồ.";
+                alertClass = "alert-info";
+                break;
+            case "CAN_ORDER":
+                message = "Bạn đã có lịch đặt sân hợp lệ và có thể thuê/mua sản phẩm đi kèm.";
+                alertClass = "alert-success";
+                canOrder = true;
+                break;
+            case "EXPIRED_OR_INCORRECT_STATUS":
+                message = "Lịch đặt sân đã HẾT HẠN hoặc không hợp lệ để thuê/mua đồ đi kèm.";
+                alertClass = "alert-danger";
+                break;
+        }
+    }
+
+    <div class="alert @alertClass text-center fw-bold">@message</div>
+
+
+
+    @if (Model.SanPhamCuaSan != null && Model.SanPhamCuaSan.Any())
+
+    {
+
+        <div class="row g-4">
+
+            @foreach (var sp in Model.SanPhamCuaSan)
+
+            {
+
+                <div class="col-6 col-md-4 col-lg-3">
+
+                    <div class="card shadow-sm rounded-4 h-100">
+
+                        <img src="~/Upload/Images/@sp.hinhAnh" class="card-img-top rounded-top-4" style="height:200px; object-fit:cover;" alt="@sp.tenSP">
+
+                        <div class="card-body">
+
+                            <h5 class="fw-bold">@sp.tenSP</h5>
+
+                            <p class="text-muted" style="height: 40px; overflow: hidden;">@sp.moTa</p>
+
+                            <p class="fw-bold text-danger fs-5">@String.Format("{0:0,0}₫", sp.giaBan)</p>
+
+                        </div>
+
+                        <div class="card-footer bg-white text-center">
+
+                            @if (canOrder)
+                            {
+                                <a class="btn btn-danger fw-bold px-3"
+                                   href="@Url.Action("ThemGioHang", "WebDatSan_GioHang",
+                                              new { maSP = sp.maSP, strURL = Request.Url.ToString(), maSan = Model.San.maSan  })">
+                                    Đặt ngay
+                                </a>
+                            }
+
+                            else
+                            {
+                                <button class="btn btn-secondary fw-bold px-3 disabled" type="button">
+                                    Không thể đặt
+                                </button>
+                            }
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            }
+
+
+        </div>
+
+    }
+
+    else
+
+    {
+
+        <p class="text-muted">Sân này chưa có sản phẩm đi kèm.</p>
+
+    }
+
+</div>
+
+
+
+---
+
+
+<div class="container mt-5">
+    <h3 class="fw-bold text-danger"><i class="fa-solid fa-comment-dots me-2"></i>Đánh giá sân</h3>
+    <hr />
+
+    @* HIỂN THỊ THÔNG BÁO LỖI/THÀNH CÔNG *@
+    @if (TempData["ErrorDG"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorDG"]</div>
+    }
+    @if (TempData["SuccessDG"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessDG"]</div>
+    }
+
+    @if (Model.DanhGia.Any())
+    {
+        @* ... (Hiển thị danh sách đánh giá hiện có giữ nguyên) ... *@
+    }
+    else
+    {
+        <p class="text-muted">Chưa có đánh giá nào.</p>
+    }
+
+    <div class="card mt-4 shadow-sm rounded-4">
+        <div class="card-body">
+            <h5 class="fw-bold">Gửi đánh giá của bạn</h5>
+
+            @using (Html.BeginForm("ThemDanhGia", "WebDatSan_Online", FormMethod.Post))
+            {
+                @Html.Hidden("maSan", Model.San.maSan)
+
+                <label class="mt-2">Tên của bạn:</label>
+                <input type="text"
+                       name="tenNguoiDG"
+                       class="form-control"
+                       value="@(kh != null ? kh.hoTen : "")"
+                       required
+                       @(kh != null ? "readonly" : "")
+                       placeholder="@(kh != null ? "" : "Vui lòng đăng nhập để đánh giá")" />
+
+                <label class="mt-2">Số sao:</label>
+                <select name="diem" class="form-select" required>
+                    <option value="5">5 sao</option>
+                    <option value="4">4 sao</option>
+                    <option value="3">3 sao</option>
+                    <option value="2">2 sao</option>
+                    <option value="1">1 sao</option>
+                </select>
+
+                <label class="mt-2">Nội dung:</label>
+                <textarea class="form-control" name="noiDung" rows="3" required></textarea>
+
+                if (kh == null)
+                {
+                    <a href="@Url.Action("ThemDanhGia", "WebDatSan_Online", new { maSan = Model.San.maSan })" class="btn btn-danger fw-bold mt-3 px-4">
+                        Đăng nhập để đánh giá
+                    </a>
+                }
+                else
+                {
+                    <button type="submit" class="btn btn-danger fw-bold mt-3 px-4">
+                        Gửi đánh giá
+                    </button>
+                }
+            }
+        </div>
+    </div>
+
+</div>
+
+
+<style>
+
+    /* CSS giữ nguyên */
+
+    .nav-tabs .nav-link {
+        font-weight: bold;
+        border-radius: 10px;
+    }
+
+
+
+        .nav-tabs .nav-link.active {
+            background-color: #dc3545;
+            color: #fff;
+        }
+</style>

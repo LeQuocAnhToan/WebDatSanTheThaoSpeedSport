@@ -1,0 +1,111 @@
+﻿@model WebDatSanTheThao.Models.SanPham
+@{
+    ViewBag.Title = ViewBag.TitleAction;
+    Layout = "~/Areas/WebDatSan_ChuSan/Views/Shared/_LayoutChuSan.cshtml";
+    var listLoai = ViewBag.ListLoai as List<WebDatSanTheThao.Models.LoaiSanPham>;
+
+    // Helper hiển thị ảnh
+    string imgSrc = string.IsNullOrEmpty(Model.hinhAnh) ? "/Images/default-placeholder.png" : "/Upload/Images/" + Model.hinhAnh;
+}
+
+<div class="container-fluid p-4">
+    <div class="mb-3">
+        <a href="@Url.Action("Index", "QuanLySanPham")" class="text-decoration-none text-muted">
+            <i class="fa-solid fa-arrow-left me-1"></i> Quay lại danh sách
+        </a>
+    </div>
+
+    <h3 class="fw-bold text-dark mb-4">@ViewBag.TitleAction</h3>
+
+    <div class="card shadow-sm rounded-4 p-4">
+        @using (Html.BeginForm("CapNhatSanPham", "QuanLySanPham", FormMethod.Post, new { enctype = "multipart/form-data" }))
+        {
+            @Html.HiddenFor(model => model.maSP)
+            @Html.HiddenFor(model => model.hinhAnh)
+            @Html.HiddenFor(model => model.maCS)
+
+            <div class="row g-4">
+                <!-- Cột Trái: Thông tin nhập liệu -->
+                <div class="col-md-8">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tên sản phẩm <span class="text-danger">*</span></label>
+                        @Html.TextBoxFor(model => model.tenSP, new { @class = "form-control", required = "required", placeholder = "VD: Nước suối Aquafina, Giày bóng đá..." })
+                        @Html.ValidationMessageFor(model => model.tenSP, "", new { @class = "text-danger small" })
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Loại sản phẩm <span class="text-danger">*</span></label>
+                            <select name="maLoai" class="form-select" required>
+                                <option value="">-- Chọn loại --</option>
+                                @if (listLoai != null)
+                                {
+                                    foreach (var loai in listLoai)
+                                    {
+                                        <option value="@loai.maLoai" @(Model.maLoai == loai.maLoai ? "selected" : "")>@loai.tenLoai</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Đơn giá (VND) <span class="text-danger">*</span></label>
+                            @Html.TextBoxFor(model => model.giaBan, new { @class = "form-control", type = "number", min = "0", step = "1000", required = "required" })
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Số lượng tồn kho</label>
+                        @Html.TextBoxFor(model => model.tonKho, new { @class = "form-control", type = "number", min = "0", required = "required" })
+                        <div class="form-text">Nhập 0 nếu muốn báo hết hàng.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Mô tả chi tiết</label>
+                        @Html.TextAreaFor(model => model.moTa, new { @class = "form-control", rows = "4", placeholder = "Mô tả về sản phẩm..." })
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary fw-bold px-5 py-2">
+                            <i class="fa-solid fa-save me-2"></i>Lưu Sản Phẩm
+                        </button>
+                        <a href="@Url.Action("Index", "QuanLySanPham")" class="btn btn-light fw-bold px-4 py-2 ms-2 border">Hủy</a>
+                    </div>
+                </div>
+
+                <!-- Cột Phải: Upload Ảnh -->
+                <div class="col-md-4">
+                    <div class="card bg-light border-0">
+                        <div class="card-body text-center">
+                            <label class="form-label fw-bold mb-3">Hình ảnh sản phẩm</label>
+
+                            <div class="mb-3 position-relative d-inline-block">
+                                <img id="previewImg" src="@imgSrc" class="rounded-3 shadow-sm object-fit-cover bg-white"
+                                     style="width: 100%; max-width: 250px; height: 250px; border: 1px solid #dee2e6;" />
+                            </div>
+
+                            <div class="d-grid">
+                                <label for="fileAnh" class="btn btn-outline-primary">
+                                    <i class="fa-solid fa-upload me-2"></i>Chọn ảnh từ máy
+                                </label>
+                                <input type="file" name="fileAnh" id="fileAnh" class="d-none" accept="image/*" onchange="previewImage(this)" />
+                            </div>
+                            <div class="form-text mt-2 small">Dung lượng tối đa 2MB. Định dạng: JPG, PNG.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    function previewImage(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                document.getElementById('previewImg').src = e.target.result;
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>

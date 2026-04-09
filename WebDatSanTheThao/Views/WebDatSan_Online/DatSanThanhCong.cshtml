@@ -1,0 +1,31 @@
+﻿@model dynamic
+@{
+    ViewBag.Title = "Đặt hàng thành công";
+    Layout = "~/Views/Shared/_LayoutWebDatSan.cshtml";
+}
+
+<div class="container my-5 text-center">
+    <div class="card shadow-lg rounded-4 p-5">
+        <i class="fa-solid fa-circle-check text-success display-1 mb-4"></i>
+        <h2 class="fw-bold text-success">ĐẶT SÂN THÀNH CÔNG!</h2>
+
+        <!-- Hiển thị thông báo (bao gồm cả dòng lưu ý nếu là Đặt theo yêu cầu) -->
+        <p class="lead mt-3">@ViewBag.Message</p>
+
+        <div class="mt-4">
+            <a href="@Url.Action("Index", "WebDatSan_Online")" class="btn btn-danger btn-lg fw-bold mx-2">
+                Quay về Trang chủ
+            </a>
+            <a href="@Url.Action("ThongTinCaNhan", "WebDatSan_KhachHang", new { activeTab = "lichsusan" })" class="btn btn-outline-secondary btn-lg fw-bold mx-2">
+                Xem Lịch sử đặt sân
+            </a>
+
+            @if (ViewBag.MaSan != null)
+            {
+                <a href="@Url.Action("ChiTietSan", "WebDatSan_Online", new { id = ViewBag.MaSan })#datdo" class="btn btn-primary btn-lg fw-bold mx-2">
+                    <i class="fa-solid fa-shirt me-2"></i>Đặt đồ đi kèm ngay
+                </a>
+            }
+        </div>
+    </div>
+</div>

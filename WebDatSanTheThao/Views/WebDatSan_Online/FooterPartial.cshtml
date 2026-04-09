@@ -1,0 +1,65 @@
+﻿<footer style="background: url('@Url.Content("~/Images/footer.jpg")') no-repeat center center / cover;
+               color: white;
+                 padding: 40px 0 20px; /* Giảm padding */
+                 font-size: 1rem;
+                 line-height: 1.6;
+                 text-shadow: 0 1px 3px rgba(0,0,0,0.6);">
+    <div class="container">
+        <div class="row text-white justify-content-between px-4">
+
+            <!-- Cột 1: Logo + Thông tin liên hệ -->
+            <div class="col-md-3 col-sm-6 text-center text-md-start mb-4">
+                <img src="~/Images/logo.jpg" alt="Logo" style="height:40px; width: auto;" class="mb-3" />
+                <h5 class="fw-bold mb-3 mt-3">SPEEDSPORT VIỆT NAM</h5>
+                <p class="mb-2"><i class="fa-solid fa-location-dot me-2"></i>06 Trần Văn Ơn, Phú Hoà, Thủ Dầu Một, Bình Dương</p>
+                <p class="mb-2"><i class="fa-solid fa-phone me-2"></i>1234567891</p>
+                <p><i class="fa-solid fa-envelope me-2"></i>Speedsport@gmail.com</p>
+            </div>
+
+            <!--  Cột 2: Quy định & chính sách -->
+            <div class="col-md-3 col-sm-6 text-center text-md-start mb-4">
+                <h5 class="fw-bold mb-3">Quy định và chính sách</h5>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><a href="#" class="text-white text-decoration-none opacity-75">Hướng dẫn sử dụng</a></li>
+                    <li class="mb-2"><a href="#" class="text-white text-decoration-none opacity-75">Quy chế hoạt động ứng dụng</a></li>
+                    <li class="mb-2"><a href="#" class="text-white text-decoration-none opacity-75">Thông tin thanh toán</a></li>
+                    <li class="mb-2"><a href="#" class="text-white text-decoration-none opacity-75">Chính sách bảo mật</a></li>
+                    <li><a href="#" class="text-white text-decoration-none opacity-75">Chăm sóc khách hàng</a></li>
+                </ul>
+            </div>
+
+            <!-- Cột 3: Liên kết nhanh + Cộng đồng -->
+            <div class="col-md-3 col-sm-6 text-center text-md-start mb-4">
+                <h5 class="fw-bold mb-3">Liên kết nhanh</h5>
+                <ul class="list-unstyled mb-4">
+                    <li class="mb-2"><a href="@Url.Action("Index","WebDatSan_Online")" class="text-white text-decoration-none opacity-75">Trang chủ</a></li>
+                    <li class="mb-2"><a href="#" class="text-white text-decoration-none opacity-75">Dành cho đối tác</a></li>
+                    <li><a href="@Url.Action("TinTuc","WebDatSan_Online")" class="text-white text-decoration-none opacity-75">Tin tức</a></li>
+                </ul>
+
+                <h5 class="fw-bold mb-3">Cộng đồng</h5>
+                <div class="d-flex justify-content-center justify-content-md-start gap-3">
+                    <a href="#" class="text-white" style="font-size: 1.8rem;"><i class="fa-brands fa-facebook"></i></a>
+                    <a href="#" class="text-white" style="font-size: 1.8rem;"><i class="fa-brands fa-instagram"></i></a>
+                </div>
+            </div>
+
+            <!--  Cột 4: Google Map -->
+            <div class="col-md-3 col-sm-6 text-center text-md-start mb-4">
+                <h5 class="fw-bold mb-3">Bản đồ</h5>
+                <div class="ratio ratio-1x1" style="max-height: 200px; border-radius: 8px;">
+                    <iframe src="https://www.google.com/maps?q=06+Trần+Văn+Ơn,+Phú+Hoà,+Thủ+Dầu+Một,+Bình+Dương&output=embed"
+                                          style="width:100%; height:100%; border:0; border-radius: 8px;"
+                                          allowfullscreen="" loading="lazy"></iframe>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Dòng cuối cùng -->
+        <hr style="border-color: rgba(255,255,255,0.2);" />
+        <div class="text-center mt-3">
+            <p class="mb-0 text-white" style="font-size: 0.9rem;">&copy; @DateTime.Now.Year - Bản quyền thuộc về SpeedSport.com</p>
+        </div>
+    </div>
+</footer>

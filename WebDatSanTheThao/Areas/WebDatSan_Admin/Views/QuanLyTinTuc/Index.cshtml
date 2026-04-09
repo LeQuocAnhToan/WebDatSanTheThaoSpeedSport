@@ -1,0 +1,118 @@
+﻿@model IEnumerable<WebDatSanTheThao.Models.TinTuc>
+
+@{
+    ViewBag.Title = "Quản lý Tin tức hệ thống";
+    Layout = "~/Areas/WebDatSan_Admin/Views/Shared/_LayoutAdmin.cshtml";
+
+    Func<string, string> GetImgUrl = (tenFile) =>
+    {
+        if (string.IsNullOrEmpty(tenFile)) return "/Images/default-placeholder.png";
+        return "/Upload/Images/" + tenFile;
+    };
+}
+
+<div class="card shadow-sm border-0 rounded-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-bold text-primary">
+            <i class="fa-solid fa-newspaper me-2"></i>Tin tức & Sự kiện
+        </h5>
+
+        @using (Html.BeginForm("Index", "QuanLyTinTuc", FormMethod.Get, new { @class = "d-flex" }))
+        {
+            <input type="text" name="searchString" class="form-control me-2" placeholder="Tìm theo tiêu đề, người đăng..." value="@Request.QueryString["searchString"]" />
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i></button>
+        }
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4" style="width: 50px;">ID</th>
+                        <th style="width: 100px;">Ảnh</th>
+                        <th style="width: 30%;">Tiêu đề</th>
+                        <th>Người đăng</th>
+                        <th>Ngày đăng</th>
+                        <th class="text-center">Lượt xem</th>
+                        <th class="text-center">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr id="row-tin-@item.maTin">
+                                <td class="ps-4 fw-bold text-muted">#@item.maTin</td>
+                                <td>
+                                    <img src="@GetImgUrl(item.hinhAnh)" class="rounded border" style="width: 80px; height: 50px; object-fit: cover;" onerror="this.src='/Images/default-placeholder.png'" />
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark text-truncate" style="max-width: 300px;" title="@item.tieuDe">
+                                        @item.tieuDe
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (item.ChuSan != null)
+                                    {
+                                        <span class="badge bg-info text-dark">Chủ sân: @item.ChuSan.hoTen</span>
+                                    }
+                                    else if (item.QuanTriVien != null)
+                                    {
+                                        <span class="badge bg-danger">Admin: @item.QuanTriVien.hoTen</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Hệ thống</span>
+                                    }
+                                </td>
+                                <td>@(item.ngayDang.HasValue ? item.ngayDang.Value.ToString("dd/MM/yyyy HH:mm") : "-")</td>
+                                <td class="text-center">@item.luotXem</td>
+                                <td class="text-center">
+                                    <a href="@Url.Action("ChiTiet", "QuanLyTinTuc", new { id = item.maTin })" class="btn btn-outline-primary btn-sm" title="Xem nội dung">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </a>
+                                    <button class="btn btn-outline-danger btn-sm" onclick="xoaTin(@item.maTin)" title="Xóa bài vi phạm">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">Chưa có tin tức nào.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        function xoaTin(id) {
+            if (confirm('CẢNH BÁO: Bạn có chắc chắn muốn xóa bài viết này không? Hành động này sẽ xóa cả ảnh và bình luận liên quan.')) {
+                $.ajax({
+                    url: '/WebDatSan_Admin/QuanLyTinTuc/XoaTin',
+                    type: 'POST',
+                    data: { id: id },
+                    success: function (res) {
+                        if (res.success) {
+                            alert(res.message);
+                            $('#row-tin-' + id).fadeOut();
+                        } else {
+                            alert(res.message);
+                        }
+                    },
+                    error: function () {
+                        alert("Lỗi kết nối server.");
+                    }
+                });
+            }
+        }
+    </script>
+}

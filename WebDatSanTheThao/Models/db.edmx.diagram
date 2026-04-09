@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="2df7acdbb1e0448ca37e3f008f72d866" Name="Diagram1">
+        <EntityTypeShape EntityType="WebDatSan_OnlineModel.BinhLuanTinTuc" Width="1.5" PointX="10.5" PointY="26.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="WebDatSan_OnlineModel.ChiTietDonHang" Width="1.5" PointX="10.5" PointY="22.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="WebDatSan_OnlineModel.ChuSan" Width="1.5" PointX="3" PointY="18.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="WebDatSan_OnlineModel.DanhGiaSan" Width="1.5" PointX="7.5" PointY="30.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="WebDatSan_OnlineModel.DatSan" Width="1.5" PointX="10.5" PointY="30.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="WebDatSan_OnlineModel.DonHang" Width="1.5" PointX="3" PointY="23.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="WebDatSan_OnlineModel.KhachHang" Width="1.5" PointX="3" PointY="32.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="WebDatSan_OnlineModel.LoaiSanPham" Width="1.5" PointX="3" PointY="16" IsExpanded="true" />
+        <EntityTypeShape EntityType="WebDatSan_OnlineModel.LoaiTinTuc" Width="1.5" PointX="6" PointY="40.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="WebDatSan_OnlineModel.QuanTriVien" Width="1.5" PointX="3" PointY="36.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="WebDatSan_OnlineModel.SanPham" Width="1.5" PointX="5.25" PointY="20.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="WebDatSan_OnlineModel.SanTheThao" Width="1.5" PointX="5.25" PointY="27.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="WebDatSan_OnlineModel.TaiKhoan" Width="1.5" PointX="0.75" PointY="22.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="WebDatSan_OnlineModel.TinTuc" Width="1.5" PointX="8.25" PointY="25.375" IsExpanded="true" />
+        <AssociationConnector Association="WebDatSan_OnlineModel.FK__BinhLuanT__maTin__44CA3770" ManuallyRouted="false" />
+        <AssociationConnector Association="WebDatSan_OnlineModel.FK__BinhLuanTi__maKH__45BE5BA9" ManuallyRouted="false" />
+        <AssociationConnector Association="WebDatSan_OnlineModel.FK__ChiTietDon__maSP__6754599E" ManuallyRouted="false" />
+        <AssociationConnector Association="WebDatSan_OnlineModel.FK_ChiTietDonHang_DonHang" ManuallyRouted="false" />
+        <AssociationConnector Association="WebDatSan_OnlineModel.FK__ChuSan__maTK__412EB0B6" ManuallyRouted="false" />
+        <AssociationConnector Association="WebDatSan_OnlineModel.FK__SanPham__maCS__2739D489" ManuallyRouted="false" />
+        <AssociationConnector Association="WebDatSan_OnlineModel.FK__SanTheThao__maCS__46E78A0C" ManuallyRouted="false" />
+        <AssociationConnector Association="WebDatSan_OnlineModel.FK__TinTuc__maCS__40058253" ManuallyRouted="false" />
+        <AssociationConnector Association="WebDatSan_OnlineModel.FK__DanhGiaSa__maSan__5165187F" ManuallyRouted="false" />
+        <AssociationConnector Association="WebDatSan_OnlineModel.FK__DanhGiaSan__maKH__52593CB8" ManuallyRouted="false" />
+        <AssociationConnector Association="WebDatSan_OnlineModel.FK__DatSan__maKH__4D94879B" ManuallyRouted="false" />
+        <AssociationConnector Association="WebDatSan_OnlineModel.FK__DatSan__maSan__4CA06362" ManuallyRouted="false" />
+        <AssociationConnector Association="WebDatSan_OnlineModel.FK_DonHang_NguoiBanCS" ManuallyRouted="false" />
+        <AssociationConnector Association="WebDatSan_OnlineModel.FK_DonHang_NguoiMua" ManuallyRouted="false" />
+        <AssociationConnector Association="WebDatSan_OnlineModel.FK__KhachHang__maTK__3E52440B" ManuallyRouted="false" />
+        <AssociationConnector Association="WebDatSan_OnlineModel.FK__SanPham__maLoai__59063A47" ManuallyRouted="false" />
+        <AssociationConnector Association="WebDatSan_OnlineModel.FK__TinTuc__maLoaiTi__3E1D39E1" ManuallyRouted="false" />
+        <AssociationConnector Association="WebDatSan_OnlineModel.FK__QuanTriVie__maTK__440B1D61" ManuallyRouted="false" />
+        <AssociationConnector Association="WebDatSan_OnlineModel.FK__TinTuc__maQTV__3F115E1A" ManuallyRouted="false" />
+        <EntityTypeShape EntityType="WebDatSan_OnlineModel.AnhSan" Width="1.5" PointX="7.5" PointY="42.75" />
+        <AssociationConnector Association="WebDatSan_OnlineModel.FK_AnhSan_SanTheThao" />
+        <EntityTypeShape EntityType="WebDatSan_OnlineModel.sysdiagram" Width="1.5" PointX="0.75" PointY="0.75" />
+        <AssociationConnector Association="WebDatSan_OnlineModel.FK_DonHang_SanTheThao" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

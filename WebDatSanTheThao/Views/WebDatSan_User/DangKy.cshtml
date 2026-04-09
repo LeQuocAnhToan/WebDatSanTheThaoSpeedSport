@@ -1,0 +1,95 @@
+﻿
+@{
+    ViewBag.Title = "DangKy";
+    Layout = "~/Views/Shared/_LayoutWebDatSan.cshtml";
+}
+
+<style type="text/css">
+    tr {
+        height: 40px;
+    }
+
+    span.error {
+        color: red;
+        margin-left: 5px;
+    }
+</style>
+
+<h4 style="color:red; text-align:center;">@ViewBag.ThongBao</h4>
+<h2 style="text-align:center">ĐĂNG KÝ KHÁCH HÀNG</h2>
+<table align="center">
+
+    @using (Html.BeginForm())
+    {
+        @Html.ValidationSummary(true)
+
+        <tr>
+            <td>Họ tên:</td>
+            <td>
+                @Html.TextBox("HoTen") <span class="error">@ViewData["err1"]</span>
+            </td>
+        </tr>
+
+        <tr>
+            <td>Tên đăng nhập:</td>
+            <td>
+                @Html.TextBox("TenTK") <span class="error">@ViewData["err2"]</span>
+                <span class="error">@ViewBag.ThongBao</span>
+            </td>
+        </tr>
+
+        <tr>
+            <td>Mật khẩu:</td>
+            <td>
+                @Html.Password("MatKhau") <span class="error">@ViewData["err3"]</span>
+            </td>
+        </tr>
+
+        <tr>
+            <td>Nhập lại mật khẩu:</td>
+            <td>
+                @Html.Password("MatKhauNL") <span class="error">@ViewData["err4"]</span>
+            </td>
+        </tr>
+
+        <tr>
+            <td>Địa chỉ:</td>
+            <td>@Html.TextBox("DiaChi")</td>
+        </tr>
+
+        <tr>
+            <td>Email:</td>
+            <td>
+                @Html.TextBox("Email") <span class="error">@ViewData["err5"]</span>
+                <span class="error">@ViewBag.ThongBao</span>
+            </td>
+        </tr>
+
+        <tr>
+            <td>Điện thoại:</td>
+            <td>
+                @Html.TextBox("DienThoai") <span class="error">@ViewData["err6"]</span>
+            </td>
+        </tr>
+
+
+
+        <tr>
+            <td></td>
+            <td>
+                <input type="submit" value="Đăng ký" />
+                <input type="reset" value="Xóa Thông Tin" />
+            </td>
+        </tr>
+
+        <tr>
+            <td></td>
+            <td>
+                <a href="@Url.Action("Index", "WebDatSan_Online")" class="btn btn-default">
+                    <span class="glyphicon glyphicon-home"></span> Quay về Trang chủ
+                </a>
+            </td>
+        </tr>
+    }
+</table>
+

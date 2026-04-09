@@ -1,0 +1,301 @@
+﻿@model WebDatSanTheThao.Models.SanTheThao
+@{
+    ViewBag.Title = "Quản lý Sân Thể Thao";
+    Layout = "~/Areas/WebDatSan_ChuSan/Views/Shared/_LayoutChuSan.cshtml";
+    ViewBag.ActiveMenu = "QuanLySan";
+    var listAnhPhu = ViewBag.ListAnhPhu as List<WebDatSanTheThao.Models.AnhSan>;
+
+    // Helper nhỏ để xác định đường dẫn ảnh (Nếu ảnh cũ thì ở /Images/, ảnh mới thì ở /Upload/images/)
+    // Lưu ý: CKFinder thường lưu vào /Upload/images/ nếu chọn type là Images
+    Func<string, string> GetAnhUrl = (tenFile) =>
+    {
+        if (string.IsNullOrEmpty(tenFile)) return "/Images/default-placeholder.png";
+        // Tên file lưu trong DB là tên file, ta cần ghép đường dẫn vật lý: /Upload/Images/
+        return tenFile.StartsWith("/") ? tenFile : "/Upload/Images/" + tenFile; // ✅ Đã chỉnh sửa logic đường dẫn mới
+    };
+}
+
+<div class="container-fluid p-4">
+    <h3 class="fw-bold text-dark mb-4">Quản lý thông tin Sân</h3>
+
+    <a href="@Url.Action("CapNhatSan", "QuanLySan", new { id = 0 })" class="btn btn-success fw-bold">
+        <i class="fa-solid fa-plus-circle me-2"></i>Thêm sân mới
+    </a>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success"><i class="fa-solid fa-check-circle me-2"></i>@TempData["SuccessMessage"]</div>
+    }
+
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger"><i class="fa-solid fa-triangle-exclamation me-2"></i>@TempData["ErrorMessage"]</div>
+    }
+
+
+
+    <!-- ✅ DANH SÁCH CÁC SÂN ĐANG QUẢN LÝ (Dropdown chọn sân để sửa) -->
+    <div class="card mb-4 border-0 shadow-sm">
+        <div class="card-body d-flex align-items-center bg-white rounded-4">
+            <label class="fw-bold me-3 text-nowrap"><i class="fa-solid fa-list-ul me-2"></i>Chọn sân để chỉnh sửa:</label>
+            <select class="form-select fw-bold text-primary" onchange="location = this.value;" style="max-width: 400px;">
+                @if (ViewBag.DanhSachSanCuaChu != null)
+                {
+                    foreach (var s in ViewBag.DanhSachSanCuaChu as List<WebDatSanTheThao.Models.SanTheThao>)
+                    {
+                        <option value="@Url.Action("CapNhatSan", "QuanLySan", new { id = s.maSan })" @(s.maSan == Model.maSan ? "selected" : "")>
+                            @s.tenSan - @s.loaiSan
+                        </option>
+                    }
+                }
+                <option value="@Url.Action("CapNhatSan", "QuanLySan", new { id = 0 })" @(Model.maSan == 0 ? "selected" : "")>
+                    + Tạo sân mới...
+                </option>
+            </select>
+        </div>
+    </div>
+
+    @using (Html.BeginForm("CapNhatSan", "QuanLySan", FormMethod.Post, new { @class = "row g-4", enctype = "multipart/form-data" })) // ✅ SỬA 4: Thêm enctype
+    {
+        @Html.HiddenFor(model => model.maSan, new { id = "CurrentMaSan" })
+        @Html.HiddenFor(model => model.maCS)
+        @Html.HiddenFor(model => model.trangThai)
+        @Html.HiddenFor(model => model.hinhAnh)
+
+        <input type="file" id="fileAnhPhuInput" accept="image/*" style="display:none;" />
+
+        <!-- CỘT 1: THÔNG TIN CƠ BẢN -->
+        <div class="col-md-7">
+            <div class="card shadow-sm p-4 rounded-4">
+                <h5 class="fw-bold text-primary mb-3">Chi tiết Sân</h5>
+                <!-- ... (Giữ nguyên các input Tên, Loại, Số lượng, Địa chỉ, Khu vực, Giá, Mô tả) ... -->
+                <div class="mb-3"><label class="form-label fw-bold">Tên Sân:</label>@Html.TextBoxFor(model => model.tenSan, new { @class = "form-control", required = "required" })</div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Loại Sân (Chọn tối đa 2):</label>
+                        <div class="card p-2" style="max-height: 150px; overflow-y: auto; background-color: #f8f9fa;">
+                            @{
+                                var allTypes = new[] { "Bóng đá", "Bóng rổ", "Cầu lông", "Tennis", "Pickleball", "Golf", "Bóng chuyền" };
+                                // Tách chuỗi loaiSan hiện tại để biết cái nào đã chọn
+                                // Ví dụ: "Cầu lông & Pickleball" -> mảng ["Cầu lông", "Pickleball"]
+                                var currentTypes = Model.loaiSan != null
+                                    ? Model.loaiSan.Split(new[] { " & ", " | ", ",", "&" }, StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()).ToArray()
+                                    : new string[] { };
+                            }
+
+                            @foreach (var type in allTypes)
+                            {
+                                bool isChecked = currentTypes.Contains(type);
+                                <div class="form-check">
+                                    <input class="form-check-input loai-san-checkbox" type="checkbox" name="SelectedLoaiSan" value="@type" id="type_@type" @(isChecked ? "checked" : "")>
+                                    <label class="form-check-label" for="type_@type">
+                                        @type
+                                    </label>
+                                </div>
+                            }
+                        </div>
+                        <small class="text-muted" id="loaiSanHelp">* Chọn 1 hoặc 2 loại</small>
+                    </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                    <div class="col-md-6 mb-3"><label class="form-label fw-bold">Số lượng:</label>@Html.TextBoxFor(model => model.soLuongSan, new { @class = "form-control", type = "number", min = "1", required = "required" })</div>
+                </div>
+
+                <div class="card bg-light border-0 mb-3">
+                    <div class="card-body">
+                        <h6 class="fw-bold text-danger"><i class="fa-solid fa-clock me-1"></i>Cấu hình Khung giờ hoạt động</h6>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label class="form-label small">Giờ mở cửa (0-23h):</label>
+                                @Html.TextBoxFor(model => model.GioMoCua, new { @class = "form-control", type = "number", min = "0", max = "23", placeholder = "VD: 5" })
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small">Giờ đóng cửa (0-24h):</label>
+                                @Html.TextBoxFor(model => model.GioDongCua, new { @class = "form-control", type = "number", min = "0", max = "24", placeholder = "VD: 22" })
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small">Thời lượng/trận (phút):</label>
+                                @Html.TextBoxFor(model => model.ThoiGianSlot, new { @class = "form-control", type = "number", min = "30", step = "15", placeholder = "VD: 60 hoặc 90" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <div class="mb-3"><label class="form-label fw-bold">Địa chỉ:</label>@Html.TextBoxFor(model => model.diaChi, new { @class = "form-control", required = "required" })</div>
+                <div class="mb-3"><label class="form-label fw-bold">Khu vực:</label>@Html.DropDownListFor(model => model.khuVuc, new SelectList(new[] { "Phú Hòa", "Phú Lợi", "Phú Mỹ", "Định Hòa", "Chánh Nghĩa", "Thuận An", "Dĩ An", "Thủ Đức" }, Model.khuVuc), new { @class = "form-select", required = "required" })</div>
+                <div class="mb-3"><label class="form-label fw-bold">Giá Thuê:</label>@Html.TextBoxFor(model => model.giaThue, new { @class = "form-control", type = "number", step = "1000", required = "required" })</div>
+                <div class="mb-3"><label class="form-label fw-bold">Mô tả:</label>@Html.TextAreaFor(model => model.moTa, new { @class = "form-control", id = "moTa", rows = 5 })</div>
+
+                <div class="text-center mt-3">
+                    <button type="submit" class="btn btn-danger btn-lg fw-bold px-5 w-100"><i class="fa-solid fa-cloud-arrow-up me-2"></i>Lưu Thông Tin Chính</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CỘT 2: HÌNH ẢNH -->
+        <div class="col-md-5">
+            <!-- 1. ẢNH BÌA -->
+            <div class="card shadow-sm p-4 rounded-4 mb-4">
+                <h5 class="fw-bold text-primary mb-3">Ảnh Bìa (Trang chủ)</h5>
+                <div class="mb-3">
+                    <label for="fileAnhBia" class="form-label fw-bold">Chọn Ảnh Bìa mới (sẽ upload):</label>
+                    <input type="file" name="fileAnhBia" id="fileAnhBia" class="form-control" accept="image/*" />
+
+                    <div class="mt-3 text-center bg-light rounded-3 p-2 border" style="min-height: 200px; display: flex; align-items: center; justify-content: center;">
+                        <img id="previewAnhBia" src="@GetAnhUrl(Model.hinhAnh)" class="img-fluid rounded-3" style="max-height: 200px;" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. THƯ VIỆN ẢNH PHỤ -->
+            <div class="card shadow-sm p-4 rounded-4">
+                <h5 class="fw-bold text-success mb-3">Thư viện Ảnh Phụ</h5>
+                @if (Model.maSan > 0)
+                {
+                    <div class="mb-3"><button type="button" class="btn btn-success w-100 fw-bold" id="btnThemAnhPhu"><i class="fa-solid fa-plus-circle me-2"></i>Thêm ảnh vào thư viện</button></div>
+                    <div class="row g-2" id="galleryContainer">
+                        @if (listAnhPhu != null && listAnhPhu.Any())
+                        {
+                            foreach (var anh in listAnhPhu)
+                            {
+                                <div class="col-4 position-relative fade-in" id="img-box-@anh.maAnh">
+                                    <div class="border rounded-2 overflow-hidden position-relative group-hover">
+                                        <img src="@GetAnhUrl(anh.tenFileAnh)" class="w-100 object-fit-cover" style="height: 100px;" />
+                                        <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1 p-1 rounded-circle shadow" onclick="xoaAnhPhu(@anh.maAnh)">&times;</button>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p class="text-muted text-center py-3 fst-italic" id="emptyMsg">Chưa có ảnh phụ nào.</p>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning text-center"><i class="fa-solid fa-circle-exclamation me-2"></i>Vui lòng <strong>Lưu Thông Tin Chính</strong> trước.</div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+
+@section Scripts {
+    @* <script src="~/ckeditor/ckeditor.js"></script> *@
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+        // Xóa CKEDITOR.replace nếu bạn không còn dùng cho phần mô tả
+        // if ($('#moTa').length) { CKEDITOR.replace('moTa'); }
+
+        // 1. Xử lý Ảnh Bìa (Preview) - KHÔNG CẦN AJAX
+        // Lắng nghe sự kiện khi file được chọn
+        $('#fileAnhBia').change(function () {
+            const file = this.files[0];
+            const $previewImg = $('#previewAnhBia');
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    $previewImg.attr('src', e.target.result).show();
+                };
+                reader.readAsDataURL(file);
+            } else {
+                // Nếu người dùng hủy chọn file, hiện ảnh cũ (nếu có)
+                const currentHinhAnh = '@Model.hinhAnh';
+                $previewImg.attr('src', currentHinhAnh ? '/Upload/Images/' + currentHinhAnh : '/Images/default-placeholder.png').show();
+            }
+        });
+
+        // 2. Thêm Ảnh Phụ - Dùng AJAX
+        $('#btnThemAnhPhu').click(function (e) {
+            e.preventDefault();
+            $('#fileAnhPhuInput').trigger('click'); // Kích hoạt input file ẩn
+        });
+
+        $('#fileAnhPhuInput').change(function () {
+            var file = this.files[0];
+            var maSan = $('#CurrentMaSan').val(); // Đảm bảo lấy được maSan
+
+            if (file && maSan > 0) {
+                // Cần sử dụng FormData để gửi file qua AJAX
+                var formData = new FormData();
+                formData.append("maSan", maSan);
+                // Tên tham số PHẢI TRÙNG với tên tham số trong Controller (fileAnhPhu)
+                formData.append("fileAnhPhu", file);
+
+                $.ajax({
+                    url: '@Url.Action("ThemAnhPhu", "QuanLySan")',
+                    type: 'POST',
+                    data: formData,
+                    processData: false, // Bắt buộc khi gửi file
+                    contentType: false, // Bắt buộc khi gửi file
+                    success: function (res) {
+                        if (res.success) {
+                            $('#emptyMsg').hide();
+                            // res.tenFile bây giờ là đường dẫn công khai (/Upload/Images/uniqueFileName)
+                            var newHtml = `
+                                <div class="col-4 position-relative fade-in" id="img-box-${res.maAnh}">
+                                    <div class="border rounded-2 overflow-hidden position-relative">
+                                        <img src="${res.tenFile}" class="w-100 object-fit-cover" style="height: 100px;" />
+                                        <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1 p-1 rounded-circle shadow" onclick="xoaAnhPhu(${res.maAnh})">&times;</button>
+                                    </div>
+                                </div>`;
+                            $('#galleryContainer').append(newHtml);
+                            // Reset input file để có thể chọn lại cùng một file
+                            $('#fileAnhPhuInput').val('');
+                        } else {
+                            alert("Lỗi khi thêm ảnh phụ: " + res.message);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        alert("Lỗi AJAX khi thêm ảnh phụ. Vui lòng kiểm tra Server và Controller.");
+                        $('#fileAnhPhuInput').val(''); // Reset
+                    }
+                });
+            }
+        });
+
+        // 3. Xóa Ảnh (Giữ nguyên logic AJAX cũ, cần thêm logic ẩn emptyMsg)
+        window.xoaAnhPhu = function (idAnh) {
+            if (confirm('Bạn có chắc muốn xóa ảnh này?')) {
+                $.ajax({
+                    url: '@Url.Action("XoaAnhPhu", "QuanLySan")',
+                    type: 'POST',
+                    data: { maAnh: idAnh },
+                    success: function (res) {
+                        if (res.success) {
+                            $('#img-box-' + idAnh).remove();
+                            // Kiểm tra nếu không còn ảnh nào, hiện thông báo
+                            if ($('#galleryContainer').children().not('#emptyMsg').length === 0) {
+                                $('#emptyMsg').show();
+                            }
+                        }
+                        else { alert("Xóa thất bại."); }
+                    },
+                    error: function (xhr, status, error) {
+                        alert("Lỗi AJAX khi xóa ảnh: " + error);
+                    }
+                });
+            }
+        }
+    </script>
+}

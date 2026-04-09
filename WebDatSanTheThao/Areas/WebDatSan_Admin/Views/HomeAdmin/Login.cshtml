@@ -1,0 +1,104 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Đăng nhập Quản trị viên - SpeedSport</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+            .login-header i {
+                font-size: 3rem;
+                color: #dc3545;
+            }
+
+        .form-control {
+            padding: 12px;
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+        }
+
+            .form-control:focus {
+                background-color: white;
+                box-shadow: none;
+                border-color: #dc3545;
+            }
+
+        .btn-login {
+            padding: 12px;
+            font-weight: bold;
+            background-color: #dc3545;
+            border: none;
+        }
+
+            .btn-login:hover {
+                background-color: #c82333;
+            }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="login-header">
+            <i class="fa-solid fa-user-shield mb-3"></i>
+            <h4 class="fw-bold text-dark">ADMINISTRATOR</h4>
+            <p class="text-muted small">Đăng nhập hệ thống quản trị SpeedSport</p>
+        </div>
+
+        @if (ViewBag.ThongBao != null)
+        {
+            <div class="alert alert-danger text-center small py-2 mb-3">@ViewBag.ThongBao</div>
+        }
+
+        @using (Html.BeginForm("Login", "HomeAdmin", FormMethod.Post))
+        {
+            <div class="mb-3">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-user text-secondary"></i></span>
+                    <input type="text" name="TenDN" class="form-control border-start-0" placeholder="Tên đăng nhập" required />
+                </div>
+                <small class="text-danger">@ViewData["Err1"]</small>
+            </div>
+            <div class="mb-4">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-lock text-secondary"></i></span>
+                    <input type="password" name="MatKhau" class="form-control border-start-0" placeholder="Mật khẩu" required />
+                </div>
+                <small class="text-danger">@ViewData["Err2"]</small>
+            </div>
+            <div class="d-grid">
+                <button type="submit" class="btn btn-primary btn-login text-white w-100">ĐĂNG NHẬP</button>
+            </div>
+        }
+
+        <div class="text-center mt-4">
+            <a href="/" class="text-decoration-none text-muted small"><i class="fa-solid fa-arrow-left me-1"></i> Quay về trang chủ</a>
+        </div>
+    </div>
+</body>
+</html>

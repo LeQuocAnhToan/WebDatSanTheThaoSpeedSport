@@ -1,0 +1,92 @@
+﻿@using WebDatSanTheThao.Models;
+@using System.Linq;
+
+
+
+
+
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm px-4">
+    <div class="container-fluid">
+        <!-- Logo -->
+        <a class="navbar-brand d-flex align-items-center" href="@Url.Action("Index", "WebDatSan_Online")">
+            <img src="~/Images/logo.jpg" alt="Logo" style="height:53px; width: 250px" class="me-2" />
+
+        </a>
+
+        <!-- Menu -->
+        <div class="collapse navbar-collapse justify-content-end">
+            <ul class="navbar-nav align-items-center">
+                <li class="nav-item mx-2">
+                    <a class="btn btn-danger fw-bold px-3" href="@Url.Action("DangKyChuSan", "HomeChuSan", new { area = "WebDatSan_ChuSan" })">Đăng ký dành cho đối tác</a>
+                </li>
+
+                <li class="nav-item mx-2">
+                    <a class="nav-link text-dark fw-bold" href="@Url.Action("TinTuc", "WebDatSan_Online")">
+                        <i class="fa-solid fa-newspaper me-1"></i> Tin tức
+                    </a>
+                </li>
+                
+                <!-- KHU VỰC TÀI KHOẢN -->
+                @if (Session["TaiKhoan"] == null)
+                {
+                    <!-- Khi CHƯA đăng nhập -->
+                    <li class="nav-item dropdown mx-2">
+                        <a class="nav-link dropdown-toggle text-dark fw-bold" href="#" id="navAccount" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fa-solid fa-user me-1"></i> Tài khoản
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navAccount">
+                            <li>
+                                <a class="dropdown-item" href="@Url.Action("DangKy", "WebDatSan_User")">
+                                    <i class="fa-solid fa-user-plus me-1"></i> Đăng ký
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="@Url.Action("DangNhap", "WebDatSan_User")">
+                                    <i class="fa-solid fa-right-to-bracket me-1"></i> Đăng nhập
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                }
+                else
+                {
+                    <!-- Khi ĐÃ đăng nhập -->
+                    var tk = Session["TaiKhoan"] as WebDatSanTheThao.Models.TaiKhoan;
+                    var db = new WebDatSanTheThao.Models.WebDatSan_OnlineEntities3();
+                    var kh = db.KhachHangs.FirstOrDefault(x => x.maTK == tk.maTK);
+                    string tenHienThi = kh != null ? kh.hoTen : tk.tenTaiKhoan;
+
+                    <li class="nav-item dropdown mx-2">
+                        <a class="nav-link dropdown-toggle text-dark fw-bold" href="#" id="navUser" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fa-solid fa-user me-1"></i> Xin chào: @tenHienThi
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navUser">
+                            <li>
+                                <a class="dropdown-item" href="@Url.Action("ThongTinCaNhan", "WebDatSan_KhachHang")">
+                                    <i class="fa-solid fa-id-card me-1"></i> Thông tin cá nhân
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item text-danger fw-bold" href="@Url.Action("DangXuat", "WebDatSan_User")">
+                                    <i class="fa-solid fa-right-from-bracket me-1"></i> Đăng xuất
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                }
+            <li class="nav-item mx-2">
+                @*  PHẦN ĐÃ SỬA: Thay thế hardcode bằng gọi GioHangPartial *@
+                <a class="nav-link text-dark fw-bold" href="@Url.Action("GioHang", "WebDatSan_GioHang")">
+                    <i class="fa-solid fa-cart-shopping me-1"></i> Giỏ hàng
+                    @Html.Action("GioHangPartial", "WebDatSan_GioHang")
+                </a>
+            </li>
+
+            </ul>
+        </div>
+    </div>
+</nav>
+

@@ -1,0 +1,76 @@
+﻿@model WebDatSanTheThao.Models.DatHangViewModel
+@{
+    ViewBag.Title = "Xác nhận đặt đồ";
+    Layout = "~/Views/Shared/_LayoutWebDatSan.cshtml";
+}
+
+<div class="container my-5">
+    <h2 class="fw-bold text-danger text-center">XÁC NHẬN ĐẶT ĐỒ ĐI KÈM</h2>
+    <hr class="w-50 mx-auto mb-4" />
+
+    @using (Html.BeginForm("DatHang", "WebDatSan_GioHang", FormMethod.Post, new { @class = "row justify-content-center g-4" }))
+    {
+        <div class="col-lg-6">
+            <div class="card shadow-sm rounded-4 p-4">
+                <h4 class="fw-bold text-primary mb-3"><i class="fa-solid fa-user me-2"></i>Thông tin nhận hàng</h4>
+
+                <label class="form-label">Họ tên:</label>
+                <input type="text" class="form-control bg-light" value="@Model.KhachHang.hoTen" readonly />
+
+                <label class="form-label mt-2">Điện thoại:</label>
+                <input type="text" class="form-control bg-light" value="@Model.KhachHang.sdt" readonly />
+
+                <label class="form-label mt-2">Email:</label>
+                <input type="email" class="form-control bg-light" value="@Model.KhachHang.TaiKhoan.email" readonly />
+
+                <label class="form-label mt-2">Địa chỉ nhận hàng:</label>
+                <input type="text" class="form-control bg-light" value="@Model.KhachHang.diaChi" readonly />
+
+                <hr class="my-4" />
+
+                <h4 class="fw-bold text-primary mb-3"><i class="fa-solid fa-credit-card me-2"></i>Phương thức thanh toán</h4>
+                <div>
+                    <label class="form-label">Chọn hình thức:</label>
+                    <select name="PhuongThucTT" class="form-select" required>
+                        <option value="Tiền mặt" selected>Thanh toán bằng tiền mặt (Tại sân)</option>
+                        <option value="Chuyển khoản" disabled>Chuyển khoản ngân hàng (Chưa hỗ trợ)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm rounded-4 p-4">
+                <h4 class="fw-bold text-primary mb-3"><i class="fa-solid fa-list-check me-2"></i>Chi tiết đơn hàng</h4>
+
+                <table class="table table-sm">
+                    <thead>
+                        <tr><th>Sản phẩm</th><th class="text-center">SL</th><th class="text-end">Thành tiền</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.GioHangItems)
+                        {
+                            <tr>
+                                <td>@item.TenSP</td>
+                                <td class="text-center">@item.SoLuong</td>
+                                <td class="text-end">@String.Format("{0:0,0}₫", item.ThanhTien)</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="table-danger">
+                            <td colspan="2" class="fw-bold">TỔNG TIỀN THANH TOÁN:</td>
+                            <td class="text-end fw-bold fs-5">@String.Format("{0:0,0}₫", Model.TongTien)</td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-danger btn-lg fw-bold px-5">
+                        <i class="fa-solid fa-check me-2"></i>Hoàn tất Đặt hàng
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+</div>

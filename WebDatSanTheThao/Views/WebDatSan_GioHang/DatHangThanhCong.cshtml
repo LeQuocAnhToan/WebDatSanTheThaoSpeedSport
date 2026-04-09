@@ -1,0 +1,24 @@
+﻿@model dynamic
+@{
+    ViewBag.Title = "Đặt hàng thành công";
+    Layout = "~/Views/Shared/_LayoutWebDatSan.cshtml";
+}
+
+<div class="container my-5 text-center">
+    <div class="card shadow-lg rounded-4 p-5">
+        <i class="fa-solid fa-gift text-success display-1 mb-4"></i>
+        <h2 class="fw-bold text-success">ĐẶT HÀNG THÀNH CÔNG!</h2>
+        <p class="lead mt-3">Đơn hàng **#@ViewBag.MaDH** của bạn đã được ghi nhận. Email xác nhận đã được gửi đến @(Session["TaiKhoan"] != null ? ((WebDatSanTheThao.Models.TaiKhoan)Session["TaiKhoan"]).email : "email của bạn").</p>
+
+        <p class="text-muted">Chủ sân đảm bảo sẽ có hàng khi bạn đến sân .</p>
+
+        <div class="mt-4">
+            <a href="@Url.Action("Index", "WebDatSan_Online")" class="btn btn-danger btn-lg fw-bold mx-2">
+                Quay về Trang chủ
+            </a>
+            <a href="@Url.Action("ThongTinCaNhan", "WebDatSan_KhachHang", new { activeTab = "lichsudon" })" class="btn btn-outline-secondary btn-lg fw-bold mx-2">
+                Xem Lịch sử mua đồ
+            </a>
+        </div>
+    </div>
+</div>

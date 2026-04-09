@@ -1,0 +1,198 @@
+﻿@{
+
+    ViewBag.Title = "Dashboard Chủ Sân";
+
+    Layout = "~/Areas/WebDatSan_ChuSan/Views/Shared/_LayoutChuSan.cshtml";
+
+    var chuSan = ViewBag.ChuSan as WebDatSanTheThao.Models.ChuSan;
+
+
+
+    // Lấy số liệu từ ViewBag (nếu null thì = 0)
+
+    int tongSoSan = ViewBag.TongSoSan ?? 0;
+
+    int datSanHomNay = ViewBag.DatSanHomNay ?? 0;
+
+    int donHangMoi = ViewBag.DonHangMoi ?? 0;
+
+    bool daCapNhat = ViewBag.DaCapNhatSan ?? false;
+
+}
+
+
+
+<div class="container-fluid p-4">
+
+    <h2 class="fw-bold text-dark mb-4">Xin chào, @(chuSan?.hoTen ?? "Chủ sân")!</h2>
+
+    <p class="lead text-muted">Chào mừng bạn đến với Trang quản trị đối tác của SpeedSport.</p>
+
+
+
+    @if (TempData["SuccessMessage"] != null)
+
+    {
+
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+
+    }
+
+
+
+    <div class="row g-4 mt-3">
+
+
+
+        <!-- 1. SÂN CỦA BẠN -> Link đến Quản lý Sân -->
+
+        <div class="col-md-4">
+
+            <a href="@Url.Action("CapNhatSan", "QuanLySan")" class="text-decoration-none card-hover d-block h-100">
+
+                <div class="card bg-primary text-white shadow-lg rounded-4 p-4 h-100">
+
+                    <div class="card-body d-flex flex-column justify-content-between">
+
+                        <div>
+
+                            <h5 class="card-title"><i class="fa-solid fa-futbol me-2"></i>SÂN CỦA BẠN</h5>
+
+                            <p class="display-4 fw-bold mb-0">@tongSoSan</p>
+
+                            <p class="mb-0">Số lượng sân đang có trên hệ thống</p>
+
+                        </div>
+
+                        <div class="mt-3 text-white-50 small"><i class="fa-solid fa-arrow-right"></i> Xem chi tiết</div>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+
+
+        <!-- 2. ĐẶT SÂN HÔM NAY -> Link đến Quản lý Đơn hàng (Tab Đặt sân) -->
+
+        <div class="col-md-4">
+
+            <a href="@Url.Action("Index", "QuanLyDonHang")" class="text-decoration-none card-hover d-block h-100">
+
+                <div class="card bg-success text-white shadow-lg rounded-4 p-4 h-100">
+
+                    <div class="card-body d-flex flex-column justify-content-between">
+
+                        <div>
+
+                            <h5 class="card-title"><i class="fa-solid fa-calendar-check me-2"></i>ĐẶT SÂN HÔM NAY</h5>
+
+                            <p class="display-4 fw-bold mb-0">@datSanHomNay</p>
+
+                            <p class="mb-0">Lượt đặt sân thành công trong ngày</p>
+
+                        </div>
+
+                        <div class="mt-3 text-white-50 small"><i class="fa-solid fa-arrow-right"></i> Xem danh sách</div>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+
+
+        <!-- 3. ĐƠN HÀNG MỚI -> Link đến Quản lý Đơn hàng (Tab Đơn mua đồ) -->
+
+        <div class="col-md-4">
+
+            <a href="@Url.Action("Index", "QuanLyDonHang", new { activeTab = "donhang" })" class="text-decoration-none card-hover d-block h-100">
+
+                <div class="card bg-warning text-dark shadow-lg rounded-4 p-4 h-100">
+
+                    <div class="card-body d-flex flex-column justify-content-between">
+
+                        <div>
+
+                            <h5 class="card-title"><i class="fa-solid fa-box-open me-2"></i>ĐƠN HÀNG MỚI</h5>
+
+                            <p class="display-4 fw-bold mb-0">@donHangMoi</p>
+
+                            <p class="mb-0">Yêu cầu đặt đồ đi kèm mới</p>
+
+                        </div>
+
+                        <div class="mt-3 text-dark-50 small"><i class="fa-solid fa-arrow-right"></i> Xử lý ngay</div>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+
+
+    </div>
+
+
+
+    <!-- Chỉ hiện thông báo nếu chưa cập nhật sân -->
+
+    @if (!daCapNhat)
+
+    {
+
+        <h3 class="fw-bold mt-5 mb-3">Thông báo</h3>
+
+        <div class="card shadow-sm p-4 rounded-4">
+
+            <p class="text-info"><i class="fa-solid fa-info-circle me-2"></i>Bạn cần hoàn tất thông tin sân để hệ thống hiển thị sân của bạn ra trang chủ.</p>
+
+            <a href="@Url.Action("CapNhatSan", "QuanLySan")" class="btn btn-warning fw-bold mt-3" style="max-width: 300px;">Cập nhật thông tin sân</a>
+
+        </div>
+
+    }
+
+
+
+</div>
+
+
+
+
+
+
+
+<style>
+
+    /* Hiệu ứng khi di chuột vào Card Dashboard */
+
+    .card-hover .card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: none; /* Xóa viền mặc định để đẹp hơn */
+    }
+
+
+
+    .card-hover:hover .card {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.2) !important;
+    }
+
+
+
+    /* Đảm bảo nội dung trong card được căn chỉnh đẹp */
+
+    .card-body {
+        padding: 0; /* Reset padding của card-body để dùng padding của .card cha */
+    }
+</style>

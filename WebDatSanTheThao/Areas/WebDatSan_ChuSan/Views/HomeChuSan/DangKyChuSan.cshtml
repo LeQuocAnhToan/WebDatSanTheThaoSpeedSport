@@ -1,0 +1,69 @@
+﻿@model WebDatSanTheThao.Models.ChuSan
+@{
+    ViewBag.Title = "Đăng ký đối tác - Chủ sân";
+    Layout = "~/Views/Shared/_LayoutWebDatSan.cshtml"; // Dùng layout công khai
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg rounded-4 p-4">
+                <h2 class="fw-bold text-center text-danger mb-4">ĐĂNG KÝ CHỦ SÂN</h2>
+
+                @if (!string.IsNullOrEmpty(ViewBag.Error))
+                {
+                    <div class="alert alert-danger">@ViewBag.Error</div>
+                }
+
+                @using (Html.BeginForm("DangKyChuSan", "HomeChuSan", FormMethod.Post, new { @area = "WebDatSan_ChuSan" }))
+                {
+                    <h5 class="fw-bold text-primary mb-3">Thông tin Tài khoản</h5>
+                    <div class="mb-3">
+                        <label class="form-label">Tên đăng nhập:</label>
+                        <input type="text" name="TenTK" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email:</label>
+                        <input type="email" name="Email" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mật khẩu:</label>
+                        <input type="password" name="MatKhau" class="form-control" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Nhập lại mật khẩu:</label>
+                        <input type="password" name="MatKhauNL" class="form-control" required />
+                    </div>
+
+                    <h5 class="fw-bold text-primary mt-4 mb-3">Thông tin Chủ sân</h5>
+                    <div class="mb-3">
+                        <label class="form-label">Họ tên:</label>
+                        <input type="text" name="HoTen" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Số điện thoại:</label>
+                        <input type="text" name="DienThoai" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Địa chỉ liên hệ:</label>
+                        <textarea name="DiaChi" class="form-control" rows="2" required></textarea>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <button type="submit" class="btn btn-danger btn-lg fw-bold w-100">
+                            <i class="fa-solid fa-user-tie me-2"></i>Hoàn tất Đăng ký Chủ sân
+                        </button>
+                    </div>
+
+                    <div class="text-center mt-3">
+                        <span class="text-muted">Đã có tài khoản Chủ sân?</span>
+                        <a href="@Url.Action("DangNhap", "WebDatSan_User", new { area = "" })" class="text-danger fw-bold text-decoration-none">
+                            Đăng nhập ngay
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

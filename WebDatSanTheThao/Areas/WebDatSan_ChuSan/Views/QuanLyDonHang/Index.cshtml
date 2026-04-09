@@ -1,0 +1,292 @@
+﻿@model WebDatSanTheThao.Models.QuanLyDonHangViewModel
+@{
+    ViewBag.Title = "Quản lý Đơn hàng & Đặt sân";
+    Layout = "~/Areas/WebDatSan_ChuSan/Views/Shared/_LayoutChuSan.cshtml";
+}
+
+<div class="container-fluid p-4">
+    <h3 class="fw-bold text-dark mb-4"><i class="fa-solid fa-list-check me-2"></i>Quản lý Đơn hàng & Đặt sân</h3>
+
+    <div class="card shadow-sm rounded-4 overflow-hidden">
+        <div class="card-header bg-white p-0">
+            <!-- TABS NAVIGATION -->
+            <ul class="nav nav-tabs nav-fill" id="orderTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active fw-bold py-3" id="datsan-tab" data-bs-toggle="tab" data-bs-target="#datsan" type="button" role="tab">
+                        <i class="fa-solid fa-futbol me-2"></i>DANH SÁCH ĐẶT SÂN
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-bold py-3" id="donhang-tab" data-bs-toggle="tab" data-bs-target="#donhang" type="button" role="tab">
+                        <i class="fa-solid fa-box-open me-2"></i>ĐƠN THUÊ/MUA ĐỒ
+                    </button>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card-body p-4">
+            <div class="tab-content" id="orderTabsContent">
+
+                <!-- TAB 1: ĐẶT SÂN -->
+                <div class="tab-pane fade show active" id="datsan" role="tabpanel">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Mã</th>
+                                    <th>Thông tin đặt</th> <!-- Cột này đã bao gồm tên sân -->
+                                    <th>Khách hàng</th>
+                                    <th>Thanh toán</th>
+                                    <th>Ghi chú (Yêu cầu)</th>
+                                    <th>Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.ListDatSan)
+                                {
+                                    <tr>
+                                        <td><span class="badge bg-secondary">#@item.MaDatSan</span></td>
+                                        <td>
+                                            <!-- ✅ Hiển thị Tên sân nổi bật -->
+                                            <div class="fw-bold text-primary mb-1"><i class="fa-solid fa-location-dot me-1"></i>@item.TenSan</div>
+                                            <div class="small"><i class="fa-regular fa-calendar me-1"></i>@item.NgayDat.ToString("dd/MM/yyyy")</div>
+                                            <div class="small"><i class="fa-regular fa-clock me-1"></i>@item.KhungGio</div>
+                                        </td>
+                                        <td>
+                                            <div class="fw-bold">@item.TenKhachHang</div>
+                                            <div class="small text-muted">@item.SDT</div>
+                                        </td>
+                                        <td>
+                                            <div class="text-success fw-bold">@string.Format("{0:0,0}₫", item.TongTien)</div>
+                                            <div class="small text-danger">Cọc: @string.Format("{0:0,0}₫", item.TienCoc)</div>
+                                        </td>
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(item.GhiChu))
+                                            {
+                                                <div class="alert alert-info p-1 m-0 small" style="max-width: 200px;">
+                                                    <i class="fa-solid fa-note-sticky me-1"></i>@item.GhiChu
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <select class="form-select form-select-sm fw-bold status-select-datsan"
+                                                    data-id="@item.MaDatSan"
+                                                    style="width: 160px; border-color: @GetBorderColor(item.TrangThai)">
+                                                <option value="Đã đặt cọc" @(item.TrangThai == "Đã đặt cọc" ? "selected" : "")>Đã đặt cọc</option>
+                                                <option value="Không hoàn thành" @(item.TrangThai == "Không hoàn thành" ? "selected" : "")>Không hoàn thành</option>
+                                                <option value="Đã hoàn thành" @(item.TrangThai == "Đã hoàn thành" ? "selected" : "")>Đã hoàn thành</option>
+                                                <option value="Đã hủy" @(item.TrangThai == "Đã hủy" ? "selected" : "")>Đã hủy</option>
+                                            </select>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 2: ĐƠN HÀNG -->
+                <div class="tab-pane fade" id="donhang" role="tabpanel">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Mã ĐH</th>
+                                    <th>Thông tin đơn</th> <!-- Gộp cột để hiển thị tên sân -->
+                                    <th>Khách hàng</th>
+                                    <th>Tổng tiền</th>
+                                    <th>Thanh toán</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.ListDonHang)
+                                {
+                                    <tr>
+                                        <td><span class="badge bg-info text-dark">#@item.MaDH</span></td>
+                                        <td>
+                                            <!-- ✅ Hiển thị Tên sân trong đơn hàng -->
+                                            <div class="fw-bold text-primary mb-1"><i class="fa-solid fa-store me-1"></i>@item.TenSan</div>
+                                            <div class="small text-muted"><i class="fa-regular fa-clock me-1"></i>@item.NgayDat.ToString("dd/MM/yyyy HH:mm")</div>
+                                        </td>
+                                        <td>
+                                            <div class="fw-bold">@item.TenKhachHang</div>
+                                            <div class="small text-muted">@item.SDT</div>
+                                        </td>
+                                        <td class="fw-bold text-danger fs-6">@string.Format("{0:0,0}₫", item.TongTien)</td>
+                                        <td><span class="badge bg-light text-dark border">@item.PhuongThucTT</span></td>
+                                        <td>
+                                            <select class="form-select form-select-sm fw-bold status-select-donhang"
+                                                    data-id="@item.MaDH"
+                                                    style="width: 150px; border-color: @GetBorderColor(item.TrangThai)">
+                                                <option value="Đã đặt" @(item.TrangThai == "Đã đặt" ? "selected" : "")>Đã đặt</option>
+                                                <option value="Hoàn thành" @(item.TrangThai == "Hoàn thành" ? "selected" : "")>Hoàn thành</option>
+                                                <option value="Đã hủy" @(item.TrangThai == "Đã hủy" ? "selected" : "")>Đã hủy</option>
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-primary btn-sm" onclick="xemChiTiet(@item.MaDH)">
+                                                <i class="fa-solid fa-eye"></i> Xem
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CHI TIẾT ĐƠN HÀNG -->
+<div class="modal fade" id="modalChiTiet" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content rounded-4">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title fw-bold">Chi tiết đơn hàng #<span id="modalMaDH"></span></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th>Hình ảnh</th>
+                            <th class="text-center">Số lượng</th>
+                            <th class="text-end">Đơn giá</th>
+                            <th class="text-end">Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modalBodyContent">
+                        <!-- Dữ liệu sẽ được load vào đây -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    public string GetBorderColor(string status)
+    {
+        if (status == "Đã đặt cọc" || status == "Đã đặt") return "#ffc107"; // Vàng
+        if (status == "Đã hoàn thành" || status == "Hoàn thành") return "#198754"; // Xanh lá
+        if (status == "Đã hủy" || status == "Không hoàn thành") return "#dc3545"; // Đỏ
+        return "#ced4da"; // Xám
+    }
+}
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Tự động chuyển tab nếu có tham số 'activeTab' trên URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const activeTab = urlParams.get('activeTab');
+
+            if (activeTab === 'donhang') {
+                // Kích hoạt tab Đơn hàng (ID nút là #donhang-tab)
+                var tabTrigger = new bootstrap.Tab(document.querySelector('#donhang-tab'));
+                tabTrigger.show();
+            }
+        });
+
+        // 1. Xử lý thay đổi trạng thái ĐẶT SÂN
+        $('.status-select-datsan').change(function () {
+            var maDatSan = $(this).data('id');
+            var trangThai = $(this).val();
+            var $select = $(this);
+
+            $.ajax({
+                url: '/WebDatSan_ChuSan/QuanLyDonHang/CapNhatTrangThaiDatSan',
+                type: 'POST',
+                data: { maDatSan: maDatSan, trangThai: trangThai },
+                success: function (res) {
+                    if (res.success) {
+                        alert("Cập nhật trạng thái đặt sân thành công!");
+                        // Đổi màu border
+                        var color = "#ced4da";
+                        if (trangThai.includes("hoàn thành") || trangThai.includes("Hoàn thành")) color = "#198754";
+                        else if (trangThai.includes("hủy") || trangThai.includes("Không")) color = "#dc3545";
+                        else color = "#ffc107";
+                        $select.css("border-color", color);
+                    } else {
+                        alert("Lỗi: " + res.message);
+                    }
+                }
+            });
+        });
+
+        // 2. Xử lý thay đổi trạng thái ĐƠN HÀNG
+        $('.status-select-donhang').change(function () {
+            var maDH = $(this).data('id');
+            var trangThai = $(this).val();
+            var $select = $(this);
+
+            $.ajax({
+                url: '/WebDatSan_ChuSan/QuanLyDonHang/CapNhatTrangThaiDonHang',
+                type: 'POST',
+                data: { maDH: maDH, trangThai: trangThai },
+                success: function (res) {
+                    if (res.success) {
+                        alert("Cập nhật trạng thái đơn hàng thành công!");
+                        var color = "#ced4da";
+                        if (trangThai == "Hoàn thành") color = "#198754";
+                        else if (trangThai == "Đã hủy") color = "#dc3545";
+                        else color = "#ffc107";
+                        $select.css("border-color", color);
+                    } else {
+                        alert("Lỗi: " + res.message);
+                    }
+                }
+            });
+        });
+
+        // 3. Xem Chi tiết Đơn Hàng
+        function xemChiTiet(maDH) {
+            $('#modalMaDH').text(maDH);
+            $('#modalBodyContent').html('<tr><td colspan="5" class="text-center">Đang tải...</td></tr>');
+
+            var myModal = new bootstrap.Modal(document.getElementById('modalChiTiet'));
+            myModal.show();
+
+            $.ajax({
+                url: '/WebDatSan_ChuSan/QuanLyDonHang/GetChiTietDonHang',
+                type: 'GET',
+                data: { maDH: maDH },
+                success: function (res) {
+                    if (res.success) {
+                        var html = '';
+                        $.each(res.data, function (i, item) {
+                            // Format tiền tệ
+                            var donGia = item.DonGia.toLocaleString('vi-VN') + '₫';
+                            var thanhTien = item.ThanhTien.toLocaleString('vi-VN') + '₫';
+                            // Xử lý ảnh (sử dụng logic /Upload/Images/ mới của bạn)
+                            var imgSrc = item.HinhAnh ? '/Upload/Images/' + item.HinhAnh : '/Images/default-placeholder.png';
+
+                            html += `<tr>
+                                            <td>${item.TenSP}</td>
+                                            <td class="text-center"><img src="${imgSrc}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px;"></td>
+                                            <td class="text-center">${item.SoLuong}</td>
+                                            <td class="text-end">${donGia}</td>
+                                            <td class="text-end fw-bold">${thanhTien}</td>
+                                         </tr>`;
+                        });
+                        $('#modalBodyContent').html(html);
+                    }
+                }
+            });
+        }
+    </script>
+}

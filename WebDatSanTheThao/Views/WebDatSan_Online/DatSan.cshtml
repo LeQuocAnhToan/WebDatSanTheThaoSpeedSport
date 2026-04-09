@@ -1,0 +1,94 @@
+﻿@model WebDatSanTheThao.Models.DatSanViewModel
+@{
+    ViewBag.Title = "Xác nhận đặt sân";
+    Layout = "~/Views/Shared/_LayoutWebDatSan.cshtml";
+}
+
+<div class="container my-5">
+
+    <div class="mb-3">
+        <a href="@Url.Action("ChiTietSan", "WebDatSan_Online", new { id = Model.MaSan })" class="btn btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left me-2"></i>Quay lại Chi tiết sân
+        </a>
+    </div>
+
+    <h2 class="fw-bold text-center text-danger">XÁC NHẬN THÔNG TIN ĐẶT SÂN</h2>
+    <hr class="w-50 mx-auto mb-4" />
+
+    @using (Html.BeginForm("DatSan", "WebDatSan_Online", FormMethod.Post, new { @class = "row justify-content-center" }))
+    {
+        @Html.HiddenFor(model => model.MaSan)
+        @Html.HiddenFor(model => model.TenSan)
+        @Html.HiddenFor(model => model.GiaKhungGio)
+        @Html.HiddenFor(model => model.LoaiSan)
+        @Html.HiddenFor(model => model.NgayDat)
+        @Html.HiddenFor(model => model.GioBatDau)
+        @Html.HiddenFor(model => model.ThoiGianThuePhut)
+        @Html.HiddenFor(model => model.TongTien)
+        @Html.HiddenFor(model => model.Tiencoc)
+        @Html.HiddenFor(model => model.LoaiDatSan)
+        @Html.HiddenFor(model => model.GhiChu)
+
+        <div class="col-lg-8">
+            <div class="card shadow-lg rounded-4 p-4">
+                <h4 class="fw-bold text-primary mb-3">Thông tin Khách hàng</h4>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label">Họ tên:</label>
+                        <input type="text" class="form-control bg-light" value="@Model.KhachHang.hoTen" readonly />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Điện thoại:</label>
+                        <input type="text" class="form-control bg-light" value="@Model.KhachHang.sdt" readonly />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Email:</label>
+                        <input type="email" class="form-control bg-light" value="@Model.KhachHang.TaiKhoan.email" readonly />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Địa chỉ:</label>
+                        <input type="text" class="form-control bg-light" value="@Model.KhachHang.diaChi" readonly />
+                    </div>
+                </div>
+
+                <h4 class="fw-bold text-primary mb-3">Chi tiết Đặt sân</h4>
+                <table class="table table-bordered">
+                    <tbody>
+                        <tr><th>Sân đặt</th><td>@Model.TenSan (@Model.LoaiSan)</td></tr>
+                        <tr><th>Hình thức</th><td>@(@Model.LoaiDatSan == "LichSan" ? "Lịch sẵn" : "Theo yêu cầu")</td></tr>
+                        <tr><th>Ngày đặt</th><td>@Model.NgayDat.ToString("dd/MM/yyyy")</td></tr>
+                        <tr><th>Giờ bắt đầu</th><td>@Model.GioBatDau</td></tr>
+                        <tr><th>Thời lượng</th><td>@Model.ThoiGianThuePhut phút</td></tr>
+                        @if (!string.IsNullOrEmpty(Model.GhiChu))
+                        {
+                            <tr><th>Ghi chú</th><td>@Model.GhiChu</td></tr>
+                        }
+                    </tbody>
+                </table>
+
+                <h4 class="fw-bold text-danger mt-3">Chi phí và Đặt cọc (40%)</h4>
+                <table class="table table-sm">
+                    <tr>
+                        <th style="width: 50%;">Tổng tiền thuê:</th>
+                        <td class="text-end fw-bold text-success">@String.Format("{0:0,0}₫", Model.TongTien)</td>
+                    </tr>
+                    <tr>
+                        <th>Cần đặt cọc (40%):</th>
+                        <td class="text-end fw-bold text-danger fs-5">@String.Format("{0:0,0}₫", Model.Tiencoc)</td>
+                    </tr>
+                </table>
+
+                <p class="text-muted small mt-2">
+                    * Khoản tiền cọc này sẽ được khấu trừ vào tổng tiền thanh toán tại sân.
+                    <br />* Chính sách hủy: Nếu hủy trước 24 giờ so với giờ đặt, bạn sẽ được hoàn lại tiền cọc.
+                </p>
+
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-danger btn-lg fw-bold px-5">
+                        <i class="fa-solid fa-credit-card me-2"></i>Xác nhận & Thanh toán cọc
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+</div>

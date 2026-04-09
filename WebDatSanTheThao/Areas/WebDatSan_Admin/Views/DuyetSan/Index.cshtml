@@ -1,0 +1,126 @@
+﻿@model IEnumerable<WebDatSanTheThao.Models.ChuSan>
+
+@{
+    ViewBag.Title = "Duyệt Tài Khoản Chủ Sân Mới";
+    Layout = "~/Areas/WebDatSan_Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="card shadow-sm border-0 rounded-4">
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0 fw-bold text-warning">
+            <i class="fa-solid fa-hourglass-half me-2"></i>Danh sách Chờ duyệt (@Model.Count())
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">ID</th>
+                        <th>Họ tên & Tài khoản</th>
+                        <th>Thông tin liên hệ</th>
+                        <th>Ngày đăng ký</th>
+                        <th class="text-center">Trạng thái</th>
+                        <th class="text-center" style="width: 200px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr id="row-@item.maTK">
+                                <td class="ps-4 fw-bold text-muted">#@item.maCS</td>
+                                <td>
+                                    <div class="fw-bold text-dark">@item.hoTen</div>
+                                    <div class="small text-muted">TK: @item.TaiKhoan.tenTaiKhoan</div>
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-column">
+                                        <span class="small"><i class="fa-solid fa-envelope me-2 text-secondary"></i>@item.TaiKhoan.email</span>
+                                        <span class="small mt-1"><i class="fa-solid fa-phone me-2 text-secondary"></i>@item.sdt</span>
+                                        <span class="small mt-1 text-muted"><i class="fa-solid fa-location-dot me-2 text-secondary"></i>@item.diaChi</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">
+                                        @(item.ngayTao.HasValue ? item.ngayTao.Value.ToString("dd/MM/yyyy HH:mm") : "-")
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-warning text-dark">Chờ duyệt</span>
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <button class="btn btn-success btn-sm fw-bold" onclick="duyetTaiKhoan(@item.maTK)">
+                                            <i class="fa-solid fa-check me-1"></i> Duyệt
+                                        </button>
+                                        <button class="btn btn-outline-danger btn-sm" onclick="tuChoiTaiKhoan(@item.maTK)">
+                                            <i class="fa-solid fa-xmark me-1"></i> Từ chối
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="fa-solid fa-clipboard-check fs-1 mb-3 text-success"></i>
+                                <br />Hiện không có yêu cầu đăng ký nào đang chờ.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        function duyetTaiKhoan(maTK) {
+            if (confirm('Xác nhận DUYỆT tài khoản chủ sân này? Họ sẽ có thể đăng nhập và quản lý sân ngay lập tức.')) {
+                $.ajax({
+                    url: '@Url.Action("DuyetTaiKhoan", "DuyetSan")',
+                    type: 'POST',
+                    data: { maTK: maTK },
+                    success: function (res) {
+                        if (res.success) {
+                            alert(res.message);
+                            $('#row-' + maTK).fadeOut(); // Ẩn dòng đã duyệt
+                        } else {
+                            alert(res.message);
+                        }
+                    },
+                    error: function () {
+                        alert("Lỗi kết nối server.");
+                    }
+                });
+            }
+        }
+
+        function tuChoiTaiKhoan(maTK) {
+            if (confirm('CẢNH BÁO: Bạn có chắc chắn muốn TỪ CHỐI và XÓA hồ sơ đăng ký này không? Hành động này không thể hoàn tác.')) {
+                $.ajax({
+                    url: '@Url.Action("TuChoiTaiKhoan", "DuyetSan")',
+                    type: 'POST',
+                    data: { maTK: maTK },
+                    success: function (res) {
+                        if (res.success) {
+                            alert(res.message);
+                            $('#row-' + maTK).fadeOut();
+                        } else {
+                            alert(res.message);
+                        }
+                    },
+                    error: function () {
+                        alert("Lỗi kết nối server.");
+                    }
+                });
+            }
+        }
+    </script>
+}
